@@ -1,149 +1,105 @@
----
-import { divisions } from '../data/divisions';
-
-const roles = {
-  aerospace: 'Design a watertight case',
-  mechatronics: 'Wire the sensor circuit',
-  software: 'Plot readings over time',
-  biotech: 'Choose what to measure',
-};
----
 <section id="about" aria-labelledby="about-heading">
   <div class="container">
-    <div>
+    <div class="intro">
       <h2 id="about-heading">About INSOC</h2>
-      <p>At SMA Global Darussalam Academy, students in Ingenium Society Club bring four branches of engineering to the same workbench.</p>
-      <h3>How could we monitor water?</h3>
-      <dl>
-        {divisions.map(({ id, label, accent }) => (
-          <div style={{ '--accent': accent }}>
-            <dt>{label}</dt>
-            <dd>{roles[id]}</dd>
-          </div>
-        ))}
-      </dl>
+      <p>Ingenium Society Club is a student-led engineering club at SMA Global Darussalam Academy.</p>
+      <p>We learn by building things that make school life easier. We also take on engineering challenges for competitions and explore our own ideas.</p>
     </div>
-    <svg viewBox="0 0 540 540" fill="none" stroke-linecap="round" stroke-linejoin="round"
-      aria-hidden="true" style={Object.fromEntries(divisions.map(({ id, accent }) => ['--' + id, accent]))}>
-      <defs>
-        <linearGradient id="alloy">
-          <stop stop-color="#203657" /><stop offset=".23" stop-color="#516b8e" />
-          <stop offset=".6" stop-color="#162845" /><stop offset="1" stop-color="#0c142c" />
-        </linearGradient>
-        <linearGradient id="liquid" x2="0" y2="1">
-          <stop stop-color="#29796d" stop-opacity=".32" />
-          <stop offset="1" stop-color="#0d384d" stop-opacity="0" />
-        </linearGradient>
-        <pattern id="mesh" width="40" height="20" patternUnits="userSpaceOnUse">
-          <path d="M0 0l40 20M0 20L40 0" stroke="#abc9f7" stroke-opacity=".13" />
-        </pattern>
-      </defs>
-      <g stroke="#6981a7" opacity=".55">
-        <path d="M12 53V18H47M493 18h35v35M12 487v35h35m446 0h35v-35" />
-        <path d="M270 4v516M158 82v280M382 82v280M25 197l490 245m0-245L25 442" stroke-dasharray="4 7" />
-      </g>
-      <g stroke="var(--biotech)">
-        <ellipse cx="270" cy="452" rx="227" ry="80" fill="url(#liquid)" stroke-opacity=".25" />
-        {[195, 150, 86, 46].map(r => (
-          <ellipse cx="270" cy="452" rx={r} ry={r * .35} stroke-opacity={1 - r / 260} />
-        ))}
-        <path d="M250 368v88c0 10 40 10 40 0v-88" fill="url(#alloy)" />
-        {[385, 396, 407, 418, 429, 440].map(y => (
-          <path d={`M250 ${y}c0 10 40 10 40 0`} />
-        ))}
-        <path d="M290 424l64-32h122" /><circle cx="476" cy="392" r="4" fill="var(--biotech)" />
-      </g>
-      <g stroke="#9eb6d9">
-        <path d="M149 309v31a121 42 0 0 0 242 0v-31" fill="url(#alloy)" />
-        <ellipse cx="270" cy="309" rx="121" ry="42" fill="#253e5c" />
-        <ellipse cx="270" cy="309" rx="107" ry="35" fill="#0a142d" />
-        <path d="M149 322a121 42 0 0 0 242 0M158 308v-49m224 49v-49M269 309V203" stroke-dasharray="3 5" />
-      </g>
-      <g stroke="var(--mechatronics)">
-        <path d="M159 238v12l91 45h38l95-47v-12" fill="#132f31" />
-        <g transform="matrix(1 .5 -1 .5 270 174)">
-          <rect x="0" y="0" width="124" height="124" rx="14" fill="#173b36" />
-          <path d="M9 35h44v36H19v35h14m63-88H76v23h38M62 113V88h29V65h28M51 85v25H38M13 49h21v11H9" />
-          <rect x="39" y="38" width="44" height="44" fill="#09162a" />
-          {[14,110].map(x => [14,110].map(y => <circle cx={x} cy={y} r="5" fill="#071425" />))}
-          {Array.from({ length: 6 }, (_, i) => (
-            <path d={`M${46 + i * 6} 33v8m0 40v8M33 ${46 + i * 6}h8m40 0h8`} stroke="var(--gold)" stroke-width="2" />
-          ))}
-          <path d="M15 80h11M98 84h13M98 91h13" stroke="var(--gold)" stroke-width="4" />
-        </g>
-        <path d="M368 223l70-35h63" /><circle cx="501" cy="188" r="4" fill="var(--mechatronics)" />
-      </g>
-      <g stroke="var(--software)">
-        <path d="M173 329l52-26 27 13" />
-        <g transform="matrix(1 .34 0 1 34 262)">
-          <rect width="139" height="92" rx="6" fill="#0d213b" />
-          <path d="M14 12v65h111M14 27h108M14 51h108M42 12v65m28-65v65m28-65v65" opacity=".42" />
-          <path d="M14 55l20-8 15 9 22-27 23 8 30-24" stroke-width="3" />
-          <circle cx="124" cy="13" r="4" fill="var(--software)" />
-        </g>
-      </g>
-      <g stroke="var(--aerospace)">
-        <path d="M149 78v31a121 42 0 0 0 242 0V78" fill="url(#alloy)" />
-        <ellipse cx="270" cy="78" rx="121" ry="42" fill="#243451" />
-        <ellipse cx="270" cy="78" rx="105" ry="34" fill="url(#mesh)" />
-        <ellipse cx="270" cy="78" rx="63" ry="21" fill="#131d37" />
-        <ellipse cx="270" cy="78" rx="49" ry="16" stroke="var(--gold)" stroke-dasharray="2 4" />
-        <path d="M149 98a121 42 0 0 0 242 0M201 112l-74-37H37" />
-        <circle cx="37" cy="75" r="4" fill="var(--aerospace)" />
-        {[158, 382].map(x => (
-          <g transform={`translate(${x} 157)`} stroke="var(--gold)">
-            <path d="M-7 1v34q7 7 14 0V1M-12-6V4q12 9 24 0V-6" fill="#293c54" />
-            <ellipse cy="-6" rx="12" ry="5" fill="#6b5735" />
-            <path d="M-6-4l12-4m-13 31 14-4m-14 11 14-4" />
-          </g>
-        ))}
-      </g>
-    </svg>
+    <div class="process">
+      <h3>How we work</h3>
+      <ol>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="13" cy="13" r="9" />
+            <path d="M19.5 19.5 28 28M8 13a5 5 0 0 1 5-5" />
+          </svg>
+          <h4>Identify a need</h4>
+          <p>What could we improve, and for whom?</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="m5 21 16-16a3.5 3.5 0 0 1 5 5L10 26l-7 2ZM5 21l5 5M18 8l5 5M16 28h12" />
+          </svg>
+          <h4>Design a solution</h4>
+          <p>We sketch ideas and pick one to try.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="m16 3 12 6.5v13L16 29 4 22.5v-13ZM4 9.5 16 16l12-6.5M16 16v13M10 6.25l12 6.5" />
+          </svg>
+          <h4>Build and test</h4>
+          <p>We test a prototype and improve it.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="6" y="4" width="21" height="24" rx="3" />
+            <path d="M3 10h6M3 16h6M3 22h6M14 11h8M14 16h8M14 21h5" />
+          </svg>
+          <h4>Document and reflect</h4>
+          <p>We record what we learned and what we’d change, even if we stop at a prototype.</p>
+        </li>
+      </ol>
+    </div>
   </div>
 </section>
 
 <style>
   section {
-    background: radial-gradient(ellipse 40% 65% at 73% 50%, #132844, transparent);
-    border-bottom: 1px solid var(--line);
+    background: var(--section-fade), radial-gradient(ellipse 40% 65% at 73% 50%, #132844, transparent);
     padding-block: clamp(2rem, 4dvh, 4rem);
   }
   .container {
     display: grid;
-    grid-template-columns: 46% 48%;
+    grid-template-columns: 46% 46%;
     align-items: center;
-    gap: 6%;
+    gap: 8%;
   }
   h2 { font-size: clamp(2.5rem, 5vw, 5rem); }
-  p {
+  .intro p {
     max-width: 44ch;
     margin-top: 1.25rem;
     font-size: clamp(1.0625rem, 1.55vw, 1.375rem);
     text-wrap: pretty;
   }
-  h3 {
-    font: 600 clamp(1.25rem, 1.8vw, 1.625rem)/1.3 var(--display);
-    color: var(--gold);
-    letter-spacing: -.025em;
-    margin: clamp(1.5rem, 4dvh, 3rem) 0 1rem;
-  }
-  dl, dd { margin: 0; }
-  dl > div {
+  .intro p:first-of-type { color: var(--white); }
+  h3, h4 { margin: 0; font-family: var(--display); letter-spacing: -.025em; line-height: 1.25; }
+  h3 { color: var(--gold); font-size: clamp(1.5rem, 2.2vw, 2rem); }
+  ol { padding: 0; margin: 1.5rem 0 0; list-style: none; }
+  li {
+    position: relative;
     display: grid;
-    grid-template-columns: 38% 1fr;
-    align-items: baseline;
-    padding-block: .625rem;
-    gap: .125rem .5rem;
-    border-top: 1px solid var(--line);
-    font-size: clamp(.9375rem, 1.3vw, 1.125rem);
+    grid-template-columns: 2.75rem 1fr;
+    gap: .25rem 1rem;
+    font-size: clamp(1rem, 1.25vw, 1.125rem);
+    line-height: 1.45;
+    text-wrap: pretty;
   }
-  dt { font: 600 1em var(--display); color: color-mix(in srgb, var(--accent) 80%, white); }
-  svg { width: 100%; stroke-width: 1.5; }
+  li:not(:last-child) { padding-bottom: clamp(1.125rem, 3vh, 2rem); }
+  li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 1.375rem;
+    top: 3rem;
+    bottom: .25rem;
+    border-left: 1px dashed #e2c67766;
+  }
+  svg {
+    grid-row: span 2;
+    width: 100%;
+    padding: .45rem;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  h4 { font-size: 1.16em; }
   @media (max-width: 48rem) {
-    section { padding-block: 1.25rem; background: radial-gradient(ellipse 80% 37% at 50% 75%, #132844, transparent); }
-    .container { grid-template-columns: 1fr; gap: 1rem; max-width: 32rem; }
-    svg { max-width: max(14rem, 34dvh); justify-self: center; }
-    p { margin-top: .75rem; }
-    dl > div { padding-block: .375rem; }
+    section { padding-block: 1.75rem; background: var(--section-fade), radial-gradient(ellipse 80% 45% at 50% 70%, #132844, transparent); }
+    .container { grid-template-columns: 1fr; gap: 1.75rem; max-width: 32rem; }
+    .intro p { margin-top: .75rem; }
+    ol { margin-top: 1rem; }
+    li { column-gap: .625rem; }
+    li:not(:last-child) { padding-bottom: 1rem; }
   }
 </style>

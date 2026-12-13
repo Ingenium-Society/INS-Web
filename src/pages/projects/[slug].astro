@@ -1,6 +1,7 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
+import BackLink from '../../components/BackLink.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectDivisions from '../../components/ProjectDivisions.astro';
 import StorySections from '../../components/StorySections.astro';
@@ -17,7 +18,7 @@ const { project } = Astro.props;
 ---
 <BaseLayout title={`${project.title} | Ingenium Society Club`} description={project.summary}>
   <article class="container">
-    <a class="back" href="/projects/"><span aria-hidden="true">←</span> All projects</a>
+    <BackLink fallback="/projects/" label="All projects" />
     <h1>{project.title}</h1>
     <p class="summary">{project.summary}</p>
     <ProjectDivisions ids={project.divisions} fullNames />
@@ -29,15 +30,6 @@ const { project } = Astro.props;
 
 <style>
   article { padding-top: clamp(1.25rem, 4vw, 4rem); }
-  .back {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: .65rem;
-    font: 600 1rem var(--display);
-    color: var(--gold);
-  }
-  .back:hover { text-decoration: underline; }
   h1 {
     margin: 1.5rem 0;
     font-size: clamp(2.5rem, 6vw, 5rem);

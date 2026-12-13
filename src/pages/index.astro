@@ -46,8 +46,7 @@ const projects = (await getCollection('projects'))
   .hero {
     overflow: clip;
     position: relative;
-    background: radial-gradient(ellipse 45% 80% at 74% 47%, #1a2c50 0%, transparent 100%);
-    border-bottom: 1px solid var(--line);
+    background: var(--section-fade), radial-gradient(ellipse 45% 80% at 74% 47%, #1a2c50 0%, transparent 100%);
   }
   .hero::before {
     content: '';
@@ -56,7 +55,8 @@ const projects = (await getCollection('projects'))
     background-image: linear-gradient(#adc6ff10 1px, transparent 1px),
       linear-gradient(90deg, #adc6ff10 1px, transparent 1px);
     background-size: 48px 48px;
-    mask-image: linear-gradient(90deg, transparent 15%, #000 70%);
+    mask-composite: intersect;
+    mask-image: linear-gradient(#000 70%, transparent), linear-gradient(90deg, transparent 15%, #000 70%);
   }
   .intro {
     position: relative;
@@ -116,8 +116,8 @@ const projects = (await getCollection('projects'))
   }
   .actions .projects:hover { background: none; color: var(--white); }
   @media (max-width: 48rem) {
-    .hero { background: radial-gradient(ellipse 75% 38% at 50% 75%, #1a2c50, transparent); }
-    .hero::before { mask-image: linear-gradient(transparent 32%, #000 77%); }
+    .hero { background: var(--section-fade), radial-gradient(ellipse 75% 38% at 50% 75%, #1a2c50, transparent); }
+    .hero::before { mask-image: linear-gradient(#000 78%, transparent), linear-gradient(transparent 32%, #000 77%); }
     .intro { grid-template-columns: 1fr; max-width: 32rem; }
     .copy { padding-block: clamp(1.5rem, 5dvh, 3rem) 0; }
     h1 { font-size: clamp(2.5rem, 14vw, 5rem); margin-block: 1rem 1.25rem; }

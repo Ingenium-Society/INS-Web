@@ -14,12 +14,15 @@ const links = [
 ---
 <header>
   <div class="container">
-    <a href={returnHref ?? (home ? '/#top' : '/')} class="brand" aria-label="Ingenium Society Club home">
-      <picture>
-        <source media="(min-width: 38.01rem) and (max-width: 55rem)" srcset="/logo/logo-mark-light.png" width="200" height="184" />
-        <img src="/logo/logo-lockup-light.png" width="480" height="94" alt="Ingenium Society" />
-      </picture>
-    </a>
+    <div class="identity">
+      <a href={returnHref ?? (home ? '/#top' : '/')} class="brand" aria-label="Ingenium Society Club home">
+        <picture>
+          <source media="(max-width: 24rem), (min-width: 38.01rem) and (max-width: 66rem)" srcset="/logo/logo-mark-light.png" width="200" height="184" />
+          <img src="/logo/logo-lockup-light.png" width="480" height="94" alt="Ingenium Society" />
+        </picture>
+      </a>
+      <small class="preview"><strong>Live preview</strong> In development</small>
+    </div>
     <nav aria-label="Main">
       <ul>
         {links.map(([id, label]) => {
@@ -137,7 +140,30 @@ const links = [
   .container, ul, a, button:not([hidden]) { display: flex; align-items: center; }
   .container, ul { gap: clamp(1rem, 2.4vw, 2.5rem); }
   .container { min-height: calc(var(--header-min) - 1px); flex-wrap: wrap; }
-  .brand { width: 13rem; margin-right: auto; }
+  .identity { display: flex; align-items: center; gap: 1rem; margin-right: auto; }
+  .brand { width: 13rem; }
+  .preview {
+    border-left: 1px solid var(--line);
+    padding-left: 1rem;
+    color: var(--muted);
+    font-size: .75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .preview strong {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    color: var(--gold);
+    font-size: .8125rem;
+  }
+  .preview strong::before {
+    content: '';
+    width: .4375rem;
+    height: .4375rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
   ul { list-style: none; margin: 0; padding: 0; }
   a, button { min-height: 44px; }
   nav a { color: var(--muted); position: relative; }
@@ -185,13 +211,21 @@ const links = [
   }
   button[aria-checked="true"] span { background: var(--gold); }
   button[aria-checked="true"] span::after { margin-left: auto; }
-  @media (max-width: 55rem) {
+  @media (max-width: 66rem) {
     .brand { width: 3rem; }
     button::before { display: none; }
   }
+  @media (max-width: 48rem) {
+    .identity { gap: .625rem; }
+    .preview { padding-left: .625rem; }
+  }
+  @media (min-width: 38.01rem) and (max-width: 48rem) {
+    .container { width: calc(100% - 2rem); gap: .75rem; }
+    ul { gap: .75rem; font-size: .875rem; }
+  }
   @media (max-width: 38rem) {
     .container { display: grid; grid-template-columns: 1fr auto; gap: 0; }
-    .brand { width: min(11rem, 52vw); }
+    .brand { width: min(11rem, 36vw); }
     button { grid-area: 1 / 2; }
     nav { grid-column: 1 / -1; }
     ul { justify-content: space-between; gap: .25rem; flex-wrap: wrap; }
@@ -200,6 +234,7 @@ const links = [
     nav a:focus-visible { outline-offset: 0; }
   }
   @media (max-width: 24rem) {
+    .brand { width: 3rem; }
     .container { width: calc(100% - 1.5rem); }
   }
 </style>

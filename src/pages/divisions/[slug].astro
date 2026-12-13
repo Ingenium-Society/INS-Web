@@ -2,6 +2,7 @@
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import DivisionCube from '../../components/DivisionCube.astro';
+import BackLink from '../../components/BackLink.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectList from '../../components/ProjectList.astro';
 import DivisionScene from '../../components/divisions/DivisionScene.astro';
@@ -25,7 +26,7 @@ const projects = (await getCollection('projects', ({ data }) => data.divisions.i
     <section class="hero" aria-labelledby="division-name">
       <div class="container intro">
         <div class="copy">
-          <a class="back" href={`/#${id}`}><span aria-hidden="true">←</span> All divisions</a>
+          <BackLink fallback={`/#${id}`} label="All divisions" />
           <h1 id="division-name">{name}</h1>
           <p>{introduction}</p>
         </div>
@@ -58,12 +59,11 @@ const projects = (await getCollection('projects', ({ data }) => data.divisions.i
 
 <style>
   .division { --highlight: color-mix(in srgb, var(--accent) 74%, white); }
-  .projects { padding-top: var(--section-space); border-bottom: 1px solid var(--line); }
+  .projects { padding-top: var(--section-space); }
   .projects h2 { margin-bottom: 2rem; }
   .hero {
     position: relative;
-    background: radial-gradient(ellipse 42% 80% at 74% 48%, color-mix(in srgb, var(--accent) 16%, var(--navy)), transparent);
-    border-bottom: 1px solid var(--line);
+    background: var(--section-fade), radial-gradient(ellipse 42% 80% at 74% 48%, color-mix(in srgb, var(--accent) 16%, var(--navy)), transparent);
   }
   .hero::before {
     content: '';
@@ -73,7 +73,8 @@ const projects = (await getCollection('projects', ({ data }) => data.divisions.i
     background-image: linear-gradient(#adc6ff12 1px, transparent 1px),
       linear-gradient(90deg, #adc6ff12 1px, transparent 1px);
     background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse 50% 85% at 75% 46%, #000, transparent);
+    mask-composite: intersect;
+    mask-image: linear-gradient(#000 70%, transparent), radial-gradient(ellipse 50% 85% at 75% 46%, #000, transparent);
   }
   .intro, .builds {
     display: grid;
@@ -87,15 +88,6 @@ const projects = (await getCollection('projects', ({ data }) => data.divisions.i
     position: relative;
     padding-block: clamp(2.5rem, 4vw, 4rem);
   }
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: .65rem;
-    min-height: 44px;
-    color: var(--highlight);
-    font: 600 1rem var(--display);
-  }
-  .back:hover { text-decoration: underline; }
   h1 {
     margin-block: 1.25rem 1.75rem;
     font-size: clamp(2.45rem, 5.1vw, 4.9rem);
@@ -118,8 +110,8 @@ const projects = (await getCollection('projects', ({ data }) => data.divisions.i
     border-top: 1px solid var(--line);
   }
   @media (max-width: 48rem) {
-    .hero { background: radial-gradient(ellipse 80% 40% at 50% 73%, color-mix(in srgb, var(--accent) 16%, var(--navy)), transparent); }
-    .hero::before { mask-image: radial-gradient(ellipse 90% 46% at 50% 72%, #000, transparent); }
+    .hero { background: var(--section-fade), radial-gradient(ellipse 80% 40% at 50% 73%, color-mix(in srgb, var(--accent) 16%, var(--navy)), transparent); }
+    .hero::before { mask-image: linear-gradient(#000 78%, transparent), radial-gradient(ellipse 90% 46% at 50% 72%, #000, transparent); }
     .intro, .builds { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
     .intro { padding-block: 1.25rem 2.5rem; row-gap: 1.25rem; }
     h1 { font-size: clamp(2rem, 10.5vw, 4.4rem); margin-block: 1rem 1.25rem; }

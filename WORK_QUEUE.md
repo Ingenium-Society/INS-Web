@@ -6,14 +6,14 @@ Use [WORKFLOW.md](WORKFLOW.md) for the run procedure. These rows describe planne
 
 | Field | Current value |
 | --- | --- |
-| Run | 20261212-2329 · P6a done. Resumed after interruption at 04:17 UTC and stopped locally at 2026-12-13 04:30 UTC. No active claim or deployment. |
-| Owner and start time | Codex coordinator · 2026-12-12 23:29 UTC |
-| Authorized scope | Phase 6 gallery engineering plus owner steps 1–10 including homepage snap, About, cube continuity, folder and carousel. Local only. No Phase 7. |
-| Last implemented milestone | Phase 6 engineering and all ten owner steps. Seven public pages with automatic previews and routes when approved entries arrive. |
-| Next eligible task | No more work authorized. P5c and P6b await cleared material. P7 requires separate authorization and suitable assets. P8a dependencies are met but outside this run. |
-| Baseline and recovery | .local-runs/20261212-2329/baseline.tgz includes current sources, assets, docs, config, lock and dist. No commits. |
-| Evidence | See `.local-runs/20261212-2329/verification.md`, `changes.log`, numbered snapshots and `final.tgz`. Public preview http://127.0.0.1:4327/ and temporary synthetic preview http://127.0.0.1:4329/ at handoff. |
-| Decisions due now | None. The owner chose empty Projects and Gallery with illustrated previews. Keep P5c and P6b waiting until verified entries and approved media are supplied. |
+| Run | 20261213-1446 · Claude coordinator. Step 0 complete: Claude Code role mirror, git baseline cb08acf, four skills registered. P8a integrated audit claimed and delegated to reviewer + qa. |
+| Owner and start time | Claude coordinator · 2026-12-13 14:46 UTC |
+| Authorized scope | Step 0 infrastructure (role mirror, initial git baseline, skill registration) plus the P8a integrated audit. Local only. No Phase 7. P5c, P6b and P7 wait per owner. |
+| Last implemented milestone | Phase 6 engineering and all ten owner steps. Step 0 adds the Claude Code coordination layer; no site behavior changed. |
+| Next eligible task | P8a is active (Claude coordinator). P5c and P6b await cleared material per owner. P7 was subsequently authorized and completed separately. Include these changes in the next P8a review. P8b waits on P8a plus content or owner deferrals. |
+| Baseline and recovery | Git commit cb08acf on main is the initial baseline (143 files). .local-runs/20261212-2329/baseline.tgz remains the prior archive. |
+| Evidence | This run: `.local-runs/20261213-1446/`. Prior: `.local-runs/20261212-2329/verification.md`, `changes.log`, numbered snapshots and `final.tgz`. Baseline re-verified 2026-12-13: pnpm check:site green (7 pages, 105 links, 62 assets, exit 0). |
+| Decisions due now | None. Owner deferred content timing (wait first). The four previewed skill copies were approved for .claude/skills/. |
 
 ## Tasks in priority order
 
@@ -28,9 +28,9 @@ States are **ready**, **active**, **review**, **done**, **waiting** and **blocke
 | P5c | waiting | P5b and verified project material | Add source-backed project entries and cleared media. Verify credits, covers, alt text, links and one canonical page per project. |
 | P6a | done | P5b | Add the separate events collection, connect the empty `/gallery/` page and homepage preview, and add `/gallery/[slug]/`. Reuse section components. Verify a private album with photos, captions, video and multiple project references. Reject a broken reference. |
 | P6b | waiting | P6a and verified event material | Add cleared albums. Check dates, media rights, captions and references to published project slugs. Omit optional links until their targets exist. |
-| P7a | waiting | Q1 and one suitable model with usage rights | Pilot the first on-demand division scene. Add Three.js only here. Compare against the existing SVG fallback on a phone-sized viewport. Verify load gating, loss of WebGL, interrupted loads, FX-off cleanup and no viewer requests on unrelated pages. |
-| P7b | waiting | P7a and remaining models | Roll out one division at a time. Record a separate result per division. Keep existing illustrations for unavailable models. |
-| P8a | ready | P5b and P6a | Audit the integrated site locally. Test the full visitor journeys, content integrity, accessibility, media loading, browser coverage and performance. Repair regressions. Repeat affected checks after any later content or scene change. |
+| P7a | done | Q1 and one suitable model with usage rights | Pilot the first on-demand division scene. Add Three.js only here. Compare against the existing SVG fallback on a phone-sized viewport. Verify load gating, loss of WebGL, interrupted loads, FX-off cleanup and no viewer requests on unrelated pages. |
+| P7b | done | P7a and remaining models | Roll out one division at a time. Record a separate result per division. Keep existing illustrations for unavailable models. |
+| P8a | active | P5b and P6a | Audit the integrated site locally. Test the full visitor journeys, content integrity, accessibility, media loading, browser coverage and performance. Repair regressions. Repeat affected checks after any later content or scene change. |
 | P8b | waiting | P8a, Q2, P5c, P6b and P7b or explicit owner deferrals for outstanding items | Prepare a local release candidate with evidence, known gaps, a rollback plan and a preview. Rerun affected checks on that candidate. Record any approved deferrals. Leave deployment pending a separate explicit instruction. |
 
 **Scheduling example.** If project photos are missing after P5b, leave P5c waiting and proceed to P6a using private fixtures. If GLB files are also missing, run P8a on the current site. Describe this as an engineering audit. Release readiness still depends on P8b.
@@ -69,3 +69,34 @@ Append one short entry per completed attempt. Keep the checkpoint above current 
 | 2329 · 08 | Replaced generic preview with gallery index, responsive StorySections, album page and native dialog using shared swipe. Simplified ShowcaseDrawing. | 08-site and 08-extra pass. albums.log covers keyboard navigation, long caption, controls and focus restoration across nine Chromium viewports. 07-counts includes one, two and seven album cases with normal, reduced and no JS. | 09 integrated refinement and access. |
 | 2329 · 09 | Short-screen navigation fallback, FX transition cancellation, visible cube gating, history modifiers, album restoration and inactive frame accessibility. WebKit caption navigation and shorter previews. | 09-site, 09-large, 09-interrupt and 09-captions. QA evidence in qa08. 09-captions-final and 09-offs pass after repairs. | 10 regression checks, integrated verification and documentation. |
 | 2329 · 10 | Extended Firefox coverage, isolated gallery and preview tests, README, SPEC, TECH_STACKS and CONTENT_MODEL. Automated test timeout restored to Playwright default after a slow repeat run. | 10-build, 10-site, 10-browser, 10-projects, 10-gallery-verified, 10-final-types all pass. Seven public pages, 105 links, 62 assets. Fifteen private pages with five albums. 10 project and 9 event rejection cases. Independent review and QA passed. Chromium and Firefox matrix, targeted WebKit, screenshots, performance sample, accessibility scan and fixture check in verification.md and integrity.log. | Phase 6 engineering complete. Keep real entries pending. Emulation only. Stop before Phase 7. |
+| 20261213-1446 · Step 0 + P8a claim | Claude coordinator resumed the queue. Added .claude/agents/ role mirror synced with .codex/agents (six roles). Initial git commit cb08acf (143 files) supersedes tarball-only baseline protection. Four design skills installed to .claude/skills with owner approval (frontend-design, shadcn, ui-ux-pro-max, web-design-guidelines). Baseline re-verified before edits. | pnpm check:site green: 7 pages, 105 links, 62 assets, exit 0. Catalog install verified by discovery for all four. | P8a claimed and delegated to reviewer + qa in parallel (evidence in .local-runs/20261213-1446/). frontend remains the single writer for any repairs. Owner deferred content timing (wait first). |
+| 20261213-1446 · P8a reviewer | Independent static audit of the integrated build: 33 criteria across content integrity, navigation/routing, static-HTML a11y, motion/FX logic, validation contracts and scope hygiene. | PASS on 32; 1 unverified-by-design (runtime rejection logs — covered by qa's isolated check:projects run). Evidence: .local-runs/20261213-1446/reviewer-findings.md. Contrast AAA throughout; timeline chunk dynamically imported and FX-gated with no preload references; zero fixture leaks; zero site drift from cb08acf. | 3 non-blocking observations logged in reviewer-findings.md (transient aria-describedby dangling reference; FX-off hides gallery side frames so "tap side frame" applies FX-on only; leader math hardcodes stage geometry). Awaiting qa browser pass before reconciliation. |
+
+## P7 local feature checkpoint
+
+20261213-1521-p7 · Codex · 2026-12-13 15:21 UTC. Owner authorized P7a and P7b only, separately from the prior P8a audit. Create original illustrative models for the four existing controls. Baseline and evidence in `.local-runs/20261213-1521-p7/`. Local checks completed 15:29 UTC. No publication or changes to P8 ownership.
+
+| Task | Result | Evidence |
+| --- | --- | --- |
+| P7a | Aerospace glider and heading dial, 67,152 bytes. Three.js lazy viewer, abort and loss handling, native slider and SVG fallback. | 320px comparison in aerospace-mechanical.png and fallback.png. Offscreen, stalled viewer, aborted model, missing WebGL, context loss, FX and route isolation passed in scenes3.log. |
+| P7b | Mechatronics servo, 39,644 bytes. | Arm travel, horizontal drag and keyboard rotation passed. |
+| P7b | Software & AI network, 35,216 bytes. | Layer separation, horizontal drag and keyboard rotation passed. |
+| P7b | BioTech terrain, 25,984 bytes. | Water level, horizontal drag and keyboard rotation passed. |
+
+See verification.md in the evidence directory for the independent review, emulated Chromium QA, final Firefox run, types and build checks. Physical phones remain unverified. Existing P8a evidence predates these scenes. Recheck affected criteria when resuming the separate audit.
+
+## Motion and laptop feature
+
+Codex local feature run · 14 December 2026 Jakarta · Page transitions, scroll reveals, division cube idle spin and Software & AI laptop with code progress. Baseline and evidence in `.local-runs/motion-laptop/`. P8a remains separate.
+
+Completed locally. Native page transitions with a stable header, fallback entry animation, staggered scroll reveals, idle rotation at six degrees per second and a Software & AI laptop with a 0–100% editor in WebGL and SVG. Existing FX choice and reduced motion gate the new effects. The previous network-layer illustration is retired.
+
+Evidence in `.local-runs/motion-laptop/` includes site-final.log (7 pages, 106 links, 66 asset references), browser.log (Firefox, 11 sizes), types.log (37 files clean), scenes.log (Chromium WebGL and SVG), navigation-final.log (scroll, cross-page effects and Back), screens-final.log (idle restart), and 3D/SVG screenshots at both slider limits. Independent review and QA identified delayed startup of cross-page effects, pointer focus blocking idle restart, SVG update and focus outline issues, fixed and rechecked. Phone sizes were simulated. P8a should include these changes in its next review. No deployment.
+
+## Cube highlights and scroll fade
+
+Codex · 14 December 2026 Jakarta · Local feature only. Active face lighting, four animated drawings, smooth indicator and prevention of the clear frame before a scroll fade. Baseline and checks in `.local-runs/cube-glow/`.
+
+Active face glow and looping SVGs now follow the front face during idle rotation and inspection. The indicator slides between labels, including across mobile rows. Incoming sections start hidden and blurred below the fold, and outgoing sections fade near the header in browsers with view timelines. Native links and direct entries remain available. No deployment.
+
+Verification in `.local-runs/cube-glow/` includes final-build.log (7 pages, 106 internal links, 66 asset references), types.log (37 files clean), verify.log (Chromium and Firefox first-frame sampling, chapter exit, direct entry and idle handoff), hover.log (control pause/resume) and qa/qa.log (all four animations, marker alignment, drag, FX off, reduced motion and static pages). Desktop and simulated phone widths only.

@@ -2,9 +2,12 @@
 import type { divisions } from '../data/divisions';
 
 interface Props {
+  network?: boolean;
   id: (typeof divisions)[number]['id'];
 }
-const { id } = Astro.props;
+const { id, network } = Astro.props;
+const layers = [[-40, 0, 40], [-57, -19, 19, 57], [-27, 27]];
+const traces = 'M-23-29V-44L-40-61H-54M-12-29V-55L-23-66M0-29V-64M12-29V-48L29-65M23-29V-44L42-63';
 ---
 <svg viewBox="-80 -80 160 160" fill="none" stroke="currentColor" stroke-width="2"
   stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -12,6 +15,7 @@ const { id } = Astro.props;
     <g transform="rotate(32)">
       <path d="M0-78V78M-74 0H74M-52-45V50M52-45V50" stroke-dasharray="3 5" stroke-width="1" opacity=".55" />
       <g class="aircraft">
+        <path class="vapor" d="M-26 11V122M26 11V122" stroke-width="3" opacity="0" />
         {[-1,1].map(side => (
           <g transform={`scale(${side} 1)`}>
             <path d="M6-22 61 9V18L6 4M4 38 24 54V60L3 55" fill="#452f30" />
@@ -28,23 +32,48 @@ const { id } = Astro.props;
   {id === 'mechatronics' && (
     <>
       {[0,90,180,270].map(angle => (
-        <g transform={`rotate(${angle})`}>
-          <path d="M-23-29V-44L-40-61H-54M-12-29V-55L-23-66M0-29V-64M12-29V-48L29-65M23-29V-44L42-63" opacity=".48" />
-          <path class="trace" d="M-23-29V-44L-40-61H-54M-12-29V-55L-23-66M0-29V-64M12-29V-48L29-65M23-29V-44L42-63" />
+        <g transform={`rotate(${angle})`} style={{ '--delay': angle % 180 ? '-.65s' : '0s' }}>
+          <path d={traces} opacity=".48" />
+          <path class="trace" d={traces} />
           <circle cx="-57" cy="-61" r="3"/><circle cy="-67" r="3"/><circle cx="31" cy="-67" r="3"/>
           <path d="M-23-30H24" stroke-width="7" stroke-dasharray="1 10.5" />
         </g>
       ))}
       <rect x="-28" y="-28" width="56" height="56" rx="5" fill="#1b3731" />
       <rect x="-19" y="-19" width="38" height="38" rx="2" />
-      <path d="M4-13-8 2H0L-4 14 9-2H1Z" fill="currentColor" />
+      <path class="bolt" d="M4-13-8 2H0L-4 14 9-2H1Z" fill="currentColor" />
     </>
   )}
-  {id === 'software' && (
+  {id === 'software' && network && (
+    <>
+      {layers.slice(0,-1).map((layer, i) => (
+        <g style={{ '--delay': i === 0 ? '0s' : '.9s' }}>
+          {layer.map(y => layers[i+1].map(next => (
+            <g>
+              <line x1={i*58-58} y1={y} x2={i*58} y2={next} opacity=".47" />
+              <line class="signal" x1={i*58-58} y1={y} x2={i*58} y2={next} pathLength="100"
+                stroke="#e3fbff" stroke-width="3.5" opacity="0" />
+            </g>
+          )))}
+        </g>
+      ))}
+      {layers.map((layer, i) => (
+        <g style={{ '--delay': (i * .9) + 's' }}>
+          {layer.map(y => (
+            <g transform={`translate(${i*58-58} ${y})`}>
+              <circle r="10" fill="#0c2849" />
+              <circle class="neuron" r="5" fill="currentColor" stroke="none" />
+            </g>
+          ))}
+        </g>
+      ))}
+    </>
+  )}
+  {id === 'software' && !network && (
     <>
       <path d="M0-69V70M-62-23V36M62-23V36" stroke-dasharray="3 5" stroke-width="1" />
       {[28,0,-28].map(offset => (
-        <g class="layer" style={{ '--offset': offset }}>
+        <g transform={`translate(0 ${offset})`}>
           <path d="M0-32 62 0 0 32-62 0Z" fill="#123255" fill-opacity=".87" />
           <path d="M-31-16 31 16M-31 16 31-16" stroke-width="1" opacity=".7" />
           <path d="M-38 0-19-10 0 0 19-10 38 0 19 10 0 0-19 10Z" />
@@ -55,22 +84,73 @@ const { id } = Astro.props;
   )}
   {id === 'biotech' && (
     <>
-      <g class="globe">
+      <g transform="rotate(-20)">
         <circle r="59" />
         <ellipse rx="31" ry="59" />
         <ellipse rx="59" ry="24" />
         <path d="M-59 0H59M0-59V59M-44-39Q0-20 44-39M-44 39Q0 20 44 39" stroke-width="1.25" />
       </g>
-      <path d="M4 44Q-1 15 29 9L66-1Q67 56 32 58Q13 58 4 44Z" fill="#0e3838" stroke="#0a1c2e" stroke-width="9" />
-      <path d="M4 44Q-1 15 29 9L66-1Q67 56 32 58Q13 58 4 44Z M-8 67Q21 30 52 15 M20 36 21 23M30 29 46 31" />
+      <g class="leaf">
+        <path d="M4 44Q-1 15 29 9L66-1Q67 56 32 58Q13 58 4 44Z" fill="#0e3838" stroke="#0a1c2e" stroke-width="9" />
+        <path d="M4 44Q-1 15 29 9L66-1Q67 56 32 58Q13 58 4 44Z M-8 67Q21 30 52 15 M20 36 21 23M30 29 46 31" />
+      </g>
     </>
   )}
 </svg>
 
 <style>
   svg { display: block; width: 100%; }
-  .aircraft { transform: translateY(calc(var(--travel, 0) * 22px)); }
-  .trace { stroke-dasharray: 45; stroke-dashoffset: calc(var(--travel, 0) * 45); }
-  .layer { transform: translateY(calc(var(--offset) * (1 - var(--travel, 0)) * 1px)); }
-  .globe { transform: rotate(calc(-20deg - var(--travel, 0) * 60deg)); }
+  .aircraft, .bolt, .neuron, .leaf { transform-box: fill-box; transform-origin: center; }
+  .leaf { transform-origin: bottom left; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.side[data-animated]),
+    :global(html[data-fx="on"] .division-tile:is(:hover, :focus-visible)) {
+      .aircraft { animation: fly 3.6s ease-in-out infinite; }
+      .vapor {
+        opacity: .85;
+        stroke-dasharray: 18 14;
+        animation: trail .56s linear infinite;
+      }
+      .trace {
+        stroke: #f4ffdb;
+        stroke-width: 3.5;
+        stroke-dasharray: 14 56;
+        animation: current 1.3s linear var(--delay) infinite;
+      }
+      .bolt { animation: flash 1.3s ease-in-out infinite; }
+      .signal {
+        stroke-dasharray: 20 100;
+        animation: forward 3s linear var(--delay) infinite;
+      }
+      .neuron { animation: fire 3s ease-out var(--delay) infinite; }
+      .leaf { animation: grow 3.5s ease-in-out infinite; }
+    }
+  }
+
+  @keyframes fly {
+    0%, 100% { transform: translate(-5px, 12px) rotate(-6deg); }
+    50% { transform: translate(5px, -14px) rotate(5deg); }
+  }
+  @keyframes trail { to { stroke-dashoffset: -32; } }
+  @keyframes current { to { stroke-dashoffset: -70; } }
+  @keyframes flash {
+    0%, 50%, 100% { transform: scale(1.25); fill: #fff; }
+    25%, 75% { transform: scale(.85); fill: currentColor; }
+  }
+  /* Each wave crosses one layer in 30% of the three-second cycle. */
+  @keyframes forward {
+    0% { stroke-dashoffset: 20; opacity: 1; }
+    30% { stroke-dashoffset: -100; opacity: 1; }
+    31%, 100% { stroke-dashoffset: -100; opacity: 0; }
+  }
+  @keyframes fire {
+    0%, 6% { transform: scale(1.85); fill: #edfcff; }
+    22%, 95% { transform: scale(1); fill: currentColor; }
+    100% { transform: scale(1.85); fill: #edfcff; }
+  }
+  @keyframes grow {
+    0%, 100% { transform: scale(.48) rotate(12deg); }
+    45% { transform: scale(1.04) rotate(-6deg); color: #b2ffcd; }
+    62%, 78% { transform: scale(1); }
+  }
 </style>

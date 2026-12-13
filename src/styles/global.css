@@ -16,6 +16,7 @@
   --navy: #090e20;
   --panel: #10182e;
   --line: #29334b;
+  --section-fade: linear-gradient(var(--navy), transparent 18%, transparent 82%, var(--navy));
   --gold: #e2c677;
   --white: #f5f6fc;
   --muted: #bcc5da;
@@ -77,4 +78,43 @@ img, video { display: block; max-width: 100%; height: auto; }
 .container {
   width: min(80rem, 100% - 2 * var(--gutter));
   margin-inline: auto;
+}
+
+/* Preserve native document navigation, history and the sticky masthead. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-fx="on"] header { view-transition-name: masthead; }
+  html[data-fx="on"]::view-transition-old(root) {
+    animation: leave-page .24s ease-in both;
+  }
+  html[data-fx="on"]::view-transition-new(root) {
+    animation: enter-page .42s cubic-bezier(.2,.75,.25,1) both;
+  }
+  html[data-fx="on"].page-entry main {
+    animation: enter-page .4s cubic-bezier(.2,.75,.25,1) backwards;
+  }
+}
+html[data-fx="off"]::view-transition-group(*),
+html[data-fx="off"]::view-transition-old(*),
+html[data-fx="off"]::view-transition-new(*) { animation: none; }
+@keyframes leave-page {
+  to { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes enter-page {
+  from { opacity: 0; transform: translateY(22px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-fx="on"] [data-mist-pending]:not(:focus-within) {
+    opacity: 0;
+    filter: blur(10px);
+  }
+  /* Fade the outgoing chapter only as its last third passes the header. */
+  @supports (animation-timeline: view()) {
+    html.home[data-fx="on"] main > section:not(:focus-within) {
+      animation: chapter-exit linear both;
+      animation-timeline: view(block var(--header-height, var(--header-min)) 0);
+      animation-range: exit 65% exit 100%;
+    }
+    @keyframes chapter-exit { from { opacity: 1; } to { opacity: 0; } }
+  }
 }

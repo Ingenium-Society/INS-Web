@@ -84,7 +84,15 @@ async function checkEntrance(page) {
   assert.equal(await fx.getAttribute('aria-checked'), 'false');
   await page.goto('/divisions/software-ai/');
   assert.equal(await fx.getAttribute('aria-checked'), 'false');
+  const webgl = await page.evaluate(() => {
+    const context = document.createElement('canvas').getContext('webgl2');
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(context);
+  });
   await fx.click();
+  // Let the on-demand viewer finish before navigating away. The scene
+  // suite separately interrupts the module and model downloads.
+  await page.locator(webgl ? '.scene canvas' : '.scene svg').waitFor({ timeout: 30000 });
   await page.goto('/#divisions');
   assert(await doors.isHidden());
   // Switch off in the same task as the selection, before the turn can finish.
@@ -106,7 +114,7 @@ async function checkEntrance(page) {
 async function checkJourneys(page) {
   const downloads = [];
   page.on('request', request => {
-    if (/\/timeline[.-]|\.glb|\/three[.-]/.test(request.url())) downloads.push(request.url());
+    if (/\/timeline[.-]|scene-viewer[.-]|\.glb|\/three[.-]/.test(request.url())) downloads.push(request.url());
   });
   await page.goto('/');
   assert.equal(await page.locator('html').getAttribute('data-fx'), 'off');
@@ -303,15 +311,28 @@ async function checkProjects(page) {
   await page.waitForURL('/gallery/');
   assert(await page.locator('header [href="/gallery/"][aria-current="page"]').isVisible());
   await checkWidths(page);
-  await page.locator('main [href="/#gallery"]').press('Enter');
+  await page.locator('main .back').press('Enter');
   await page.waitForURL('/#gallery');
   await page.locator('header [href="/#projects"]').tap();
   await page.waitForURL('/#projects');
   await page.locator('#projects [href="/projects/"]').tap();
   await page.waitForURL('/projects/');
   await page.reload();
-  await page.locator('main a').first().tap();
+  await page.locator('main a:not(.back)').first().tap();
   await page.waitForURL(/\/(?:projects|divisions)\/[^/]+\/$/);
+  await page.locator('main .back').tap();
+  await page.waitForURL('/projects/');
+  await page.locator('header [href="/gallery/"]').tap();
+  await page.waitForURL('/gallery/');
+  await page.reload();
+  await page.locator('main .back').press('Enter');
+  await page.waitForURL('/projects/');
+  const homeLink = page.getByRole('link', { name: 'Back to Home', exact: true });
+  await homeLink.tap();
+  await page.waitForURL('/');
+  assert.equal(await page.locator('footer [href="#top"]').innerText(), 'Back to top ↑');
+  await page.locator('footer .back').tap();
+  await page.waitForURL('/projects/');
   await page.close();
   console.log('Passed Projects and Gallery keyboard and touch navigation, reload and Back.');
 }

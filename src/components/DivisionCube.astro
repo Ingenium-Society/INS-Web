@@ -39,7 +39,7 @@ const location = divisions[current];
             <div class="face side" data-face={index} style={{ '--accent': accent, '--angle': `${90 * index}deg` }}>
               {index === current && <span class="pin"></span>}
               <div class="screen">
-                <DivisionDrawing id={id} />
+                <DivisionDrawing id={id} network />
               </div>
             </div>
           ))}
@@ -90,7 +90,7 @@ const location = divisions[current];
 
 <style>
   #divisions {
-    background: radial-gradient(ellipse 45% 65% at 28% 54%, #192a49, transparent);
+    background: var(--section-fade), radial-gradient(ellipse 45% 65% at 28% 54%, #192a49, transparent);
   }
   #explorer {
     display: grid;
@@ -123,7 +123,6 @@ const location = divisions[current];
     transform-style: preserve-3d;
     transform: rotateX(-26deg) rotateY(var(--yaw, -32deg));
   }
-  [data-current] { border-top: 1px solid var(--line); }
   .location {
     width: fit-content;
     margin-inline: auto;
@@ -209,6 +208,22 @@ const location = divisions[current];
     border: .3cqw solid var(--accent);
     box-shadow: 0 0 0 .5cqw #071329, 0 0 0 .7cqw #7589a6;
   }
+  .side[data-active] .screen {
+    color: color-mix(in srgb, var(--accent) 55%, white);
+    border-color: currentColor;
+    box-shadow: 0 0 0 .45cqw #071329, 0 0 0 .7cqw var(--accent),
+      0 0 4cqw var(--accent), inset 0 0 5cqw color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .side[data-active]::after { opacity: 0; }
+  .side[data-active] .screen :global(svg) {
+    filter: drop-shadow(0 0 .55cqw var(--accent));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-fx="on"]) .screen {
+      transition: box-shadow .55s ease, color .5s ease, border-color .45s ease;
+    }
+    :global(html[data-fx="on"]) .screen :global(svg) { transition: filter .55s ease; }
+  }
   .base::after {
     content: '';
     position: absolute;
@@ -243,6 +258,7 @@ const location = divisions[current];
   .reset:hover { text-decoration: underline; }
   .info { grid-area: 3 / 2; min-width: 0; }
   .selectors {
+    position: relative;
     display: flex;
     gap: 0 clamp(.7rem, 1.6vw, 1.6rem);
     flex-wrap: wrap;
@@ -255,9 +271,27 @@ const location = divisions[current];
     padding-block: .8rem;
     border-bottom: 3px solid transparent;
   }
-  .selectors a:hover, .selectors a[aria-current] {
-    color: var(--white);
-    border-color: var(--accent);
+  .selectors a:hover, .selectors a[aria-current] { color: var(--white); }
+  .ready .selectors::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--tab-width);
+    height: 3px;
+    border-radius: 2px;
+    pointer-events: none;
+    transform: translate(var(--tab-x), var(--tab-y));
+    color: var(--tab-color);
+    background: currentColor;
+    box-shadow: 0 0 10px color-mix(in srgb, currentColor 65%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-fx="on"]) .ready .selectors::after {
+      transition: transform .55s cubic-bezier(.22,.75,.2,1),
+        width .55s cubic-bezier(.22,.75,.2,1), color .45s ease;
+    }
+    :global(html[data-fx="on"]) .selectors a { transition: color .35s ease; }
   }
   article { margin-bottom: 1.5rem; }
   .visit {
@@ -284,11 +318,28 @@ const location = divisions[current];
   .ready #division-preview { display: grid; }
   .ready article { grid-area: 1/1; scroll-margin-top: var(--preview-offset, 0); }
   .ready article[hidden] { display: block; visibility: hidden; }
+  .ready article[hidden] > * { opacity: 0; translate: 0 .5rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The grid reserves the tallest panel's space throughout the handoff. */
+    :global(html[data-fx="on"]) .can-switch article[hidden] {
+      transition: visibility 0s linear .15s;
+    }
+    :global(html[data-fx="on"]) .can-switch article > * {
+      transition: opacity .32s ease-out var(--delay, .13s),
+        translate .36s cubic-bezier(.22,.75,.2,1) var(--delay, .13s);
+    }
+    :global(html[data-fx="on"]) .can-switch article > p { --delay: .17s; }
+    :global(html[data-fx="on"]) .can-switch article > .visit { --delay: .21s; }
+    :global(html[data-fx="on"]) .can-switch article[hidden] > * {
+      transition: opacity .15s ease-in, translate .15s ease-in;
+    }
+    :global(html[data-fx="on"]) .can-switch article:focus-within > * { transition: none; }
+  }
   @media (max-width: 62rem) {
     .selectors { display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
   }
   @media (max-width: 48rem) {
-    #divisions { background: radial-gradient(ellipse 78% 38% at 50% 33%, #192a49, transparent); }
+    #divisions { background: var(--section-fade), radial-gradient(ellipse 78% 38% at 50% 33%, #192a49, transparent); }
     #explorer { display: block; max-width: 32rem; }
     h2 { padding: 0; }
     #explorer:not([data-current]) { padding-block: 1.25rem; }

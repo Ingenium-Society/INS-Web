@@ -29,11 +29,13 @@ The Projects folder displays up to three stories by title. The Gallery ring prev
 
 ## Division cube and identity
 
-The top face carries the club emblem. Each side face represents a division. Selecting a face turns the cube, plays a short preview, and reveals a description and a link to the division page. Keep text outside the rotating surface. The underside is a candidate for Projects. Choosing a featured build is deferred.
+When FX is on and reduced motion is off, the visible cube turns once a minute while idle. Hover, keyboard focus and direct manipulation pause the rotation. The glowing screen, sliding indicator, description and link follow the most front-facing side. Idle movement leaves the address alone and keeps live announcements silent.
 
-On division pages the same cube starts and resets to the current division. The fixed label and face pin identify the visitor’s location during inspection. The leader disappears during turns or when the face is hidden. Both the brand and All divisions return to the matching face on the homepage. The explicit Home link still leads to the top.
+The top face carries the club emblem. Each side face represents a division. Selecting a face turns the cube and reveals the corresponding description and link. Only the active screen animates. It shows an aircraft with contrails, electrical pulses, a forward pass through a neural network or a growing leaf. Keep text outside the rotating surface. The underside is a candidate for Projects. Choosing a featured build is deferred.
 
-Each division shares the site's navigation and has its own visual identity. The scene ideas under consideration are an aircraft for Aerospace & Mechanical Engineering, electronics for Mechatronics Engineering, a layered data visualization for Software & AI Engineering, and a globe or ecosystem for BioTech & Environmental Engineering.
+On division pages the same cube starts and resets to the current division. The fixed label and face pin identify the visitor’s location during inspection. The leader disappears during turns or when the face is hidden. The brand returns to the matching face on the homepage. Back returns to the previous site page, skipping section changes when browser history permits. A direct visit offers a link to the corresponding section or index instead. The homepage footer offers Back to top and, when available, Back. Other footers link to Home.
+
+Each division shares the site's navigation and has its own visual identity. Each division page lets visitors adjust one parameter on an original illustration or 3D model. Aerospace controls glider heading, Mechatronics moves a servo arm, Software & AI types a Python example on a laptop from an empty editor at 0% to the complete code at 100% and BioTech changes the groundwater level. The 3D view rotates independently by horizontal drag or arrow keys. Retain the interactive illustration if FX is off or the model cannot render, and a static illustration without JavaScript.
 
 The earlier website's emblem, navy and gold palette, and division accents are visual references. The new layout and interactions follow this specification. The Anime.js homepage is a motion reference.
 
@@ -43,7 +45,8 @@ Use Astro, TypeScript, scoped CSS, and static HTML. The intended deployment targ
 
 ## Motion, accessibility, and mobile
 
-- Use CSS 3D for the cube and Anime.js for door and preview sequences. Load Three.js and GLB assets on demand for division scenes.
+- Use native page transitions with a steady header and a short fade and lift. As visitors scroll down, fade text and illustrations into focus in place using a 1.8-second mist reveal. Conceal incoming content below the viewport before its first visible frame. On browsers with view timelines, fade the outgoing chapter as its last third scrolls past the header. Keep initial and restored views readable. Suppress these effects and idle rotation when FX is off or reduced motion is requested.
+- Use CSS 3D and SVG animations for the cube and Anime.js for the entrance. Load Three.js and GLB assets on demand for division scenes.
 - Make the FX control available at the entrance. Persist an explicit choice across visits. On first visit, honor the device's reduced-motion preference.
 - With FX off, start with the door open, show still previews, and skip heavy scene downloads. Switching FX off mid-scene stops the render loop.
 - Support touch and keyboard selection through visible division controls. Dragging and hovering are optional. Keep descriptions and links readable on small screens.

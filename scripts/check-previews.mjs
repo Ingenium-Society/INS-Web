@@ -41,6 +41,14 @@ async function folder(page, projects) {
     await sheets.first().tap();
     await story.press('Enter');
     await page.waitForURL(projects[0]);
+  } else {
+    assert.deepEqual(await sheets.allInnerTexts(), ['Aerospace', 'Mechatronics', 'Software & AI', 'BioTech']);
+    assert.deepEqual(await hrefs(sheets), [
+      '/divisions/aerospace-mechanical/', '/divisions/mechatronics/',
+      '/divisions/software-ai/', '/divisions/biotech-environmental/',
+    ]);
+    await sheets.last().tap();
+    await page.waitForURL('/divisions/biotech-environmental/');
   }
   await page.locator('#fx').click();
 }

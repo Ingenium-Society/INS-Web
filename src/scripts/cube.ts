@@ -1,10 +1,10 @@
-import type { Timeline } from 'animejs/timeline';
-
 export function setupCube(explorer: HTMLElement) {
   const stage = explorer.querySelector<HTMLElement>('.stage')!;
   const cube = stage.querySelector<HTMLElement>('.cube')!;
   const faces = [...cube.querySelectorAll<HTMLElement>('[data-face]')];
   const links = [...explorer.querySelectorAll<HTMLAnchorElement>('.selectors a')];
+  const selectors = explorer.querySelector<HTMLElement>('.selectors')!;
+  const preview = explorer.querySelector<HTMLElement>('#division-preview')!;
   const summaries = [...explorer.querySelectorAll('article')];
   const current = summaries.findIndex(article => article.id === explorer.dataset.current);
   const leader = stage.querySelector('.leader line');
@@ -22,8 +22,8 @@ export function setupCube(explorer: HTMLElement) {
   let selected = -1;
   let view = home(Math.max(current, 0));
   let turn: Animation | undefined;
-  let preview: Timeline | undefined;
-  let revision = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false;
 
   function pointToLocation() {
     if (!leader) return;
@@ -53,26 +53,43 @@ export function setupCube(explorer: HTMLElement) {
   }
 
   function stop() {
-    revision++;
     if (turn) {
       view = new DOMMatrix(getComputedStyle(cube).transform);
       turn.cancel();
       turn = undefined;
       paint();
     }
-    preview?.cancel();
-    preview = undefined;
-    faces[selected]?.style.removeProperty('--travel');
   }
 
-  function describe(index: number) {
+  function alignIndicator() {
+    const link = links[selected];
+    selectors.style.setProperty('--tab-x', link.offsetLeft + 'px');
+    selectors.style.setProperty('--tab-y', link.offsetTop + link.offsetHeight - 3 + 'px');
+    selectors.style.setProperty('--tab-width', link.offsetWidth + 'px');
+    selectors.style.setProperty('--tab-color', link.style.getPropertyValue('--accent'));
+  }
+
+  function syncDrawing() {
+    const animate = visible && !document.hidden && !reduced.matches &&
+      document.documentElement.dataset.fx === 'on';
+    faces.forEach((face, i) => face.toggleAttribute('data-animated', animate && i === selected));
+  }
+
+  function describe(index: number, idle = false) {
     if (index === selected) return;
     selected = index;
+    // Idle rotation shouldn't repeatedly announce new descriptions.
+    preview.setAttribute('aria-live', idle ? 'off' : 'polite');
+    faces.forEach((face, i) => face.toggleAttribute('data-active', i === index));
+    syncDrawing();
     links.forEach((link, i) => {
       if (i === index) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
+      // Outgoing text remains painted briefly, but its link is no longer a destination.
+      summaries[i].inert = i !== index;
       summaries[i].hidden = i !== index;
     });
+    alignIndicator();
   }
 
   function moveTo(target: DOMMatrix, duration: number) {
@@ -92,25 +109,11 @@ export function setupCube(explorer: HTMLElement) {
     };
   }
 
-  async function choose(index: number) {
+  function choose(index: number) {
     stop();
     describe(index);
     moveTo(home(index), 600);
     if (current < 0) history.replaceState(history.state, '', links[index].hash);
-    if (!turn) return;
-    const request = revision;
-    try {
-      const { createTimeline } = await import('animejs/timeline');
-      if (request !== revision || !motion()) return;
-      const face = faces[index];
-      const drawing = { travel: 1 };
-      preview = createTimeline({
-        onRender: () => face.style.setProperty('--travel', String(drawing.travel)),
-      });
-      preview.add(drawing, { travel: 0, duration: 650, ease: 'out(3)' }, 290);
-    } catch {
-      // The selected face and its description already work without Anime.js.
-    }
   }
 
   // Apply each drag in screen space, so moving right still turns right after a flip.
@@ -120,10 +123,15 @@ export function setupCube(explorer: HTMLElement) {
 
   function inspect(target: DOMMatrix, duration = 0) {
     moveTo(target, duration);
+    followFace();
+  }
+
+  function followFace(idle = false) {
+    // Keep the current face near a tie so a small wobble doesn't switch tabs.
     // Each side normal's Z component measures how directly it faces the viewer.
     const facing = [view.m33, view.m13, -view.m33, -view.m13];
     const best = Math.max(...facing);
-    if (best > .4) describe(facing.indexOf(best));
+    if (best > .4 && best > facing[selected] + .04) describe(facing.indexOf(best), idle);
   }
 
   let drag: {
@@ -214,7 +222,68 @@ export function setupCube(explorer: HTMLElement) {
     }
     stop();
   }
+  // Keep the URL unchanged until a visitor opens or selects a division.
+  let hovering = false;
+  let idleFrame = 0;
+  let resumeTimer = 0;
+  let lastFrame = 0;
+
+  function pauseIdle() {
+    cancelAnimationFrame(idleFrame);
+    clearTimeout(resumeTimer);
+    lastFrame = 0;
+  }
+  function spin(now: number) {
+    if (lastFrame && !turn && !drag) {
+      // One revolution per minute. Cap elapsed time after a dropped frame.
+      view = view.rotateAxisAngle(0, 1, 0, -Math.min(now - lastFrame, 64) * .006);
+      paint();
+      followFace(true);
+    }
+    lastFrame = now;
+    idleFrame = requestAnimationFrame(spin);
+  }
+  function syncIdle() {
+    pauseIdle();
+    syncDrawing();
+    if (visible && !document.hidden && !hovering && !drag && !reduced.matches &&
+        document.documentElement.dataset.fx === 'on' && !explorer.querySelector(':focus-visible')) {
+      idleFrame = requestAnimationFrame(spin);
+    }
+  }
+  function resumeLater() {
+    pauseIdle();
+    resumeTimer = window.setTimeout(syncIdle, 4000);
+  }
+  // Hold the destination still while a pointer is over a link or the cube.
+  for (const control of explorer.querySelectorAll<HTMLElement>('.stage, .selectors, .visit, .reset')) {
+    control.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      hovering = true;
+      pauseIdle();
+    });
+    control.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse') return;
+      hovering = false;
+      resumeLater();
+    });
+  }
+  stage.addEventListener('pointerdown', pauseIdle);
+  stage.addEventListener('lostpointercapture', resumeLater);
+  explorer.addEventListener('focusin', pauseIdle);
+  explorer.addEventListener('keydown', resumeLater);
+  explorer.addEventListener('focusout', resumeLater);
+  explorer.addEventListener('click', resumeLater);
+  reduced.addEventListener('change', syncIdle);
+  document.addEventListener('visibilitychange', syncIdle);
   document.addEventListener('fxchange', settle);
+  document.addEventListener('fxchange', syncIdle);
+  window.addEventListener('pagehide', () => {
+    pauseIdle();
+    hovering = false;
+    faces.forEach(face => face.removeAttribute('data-animated'));
+  });
+  window.addEventListener('pageshow', syncIdle);
   window.addEventListener('pagehide', settle);
   // The sticky menu masks part of the viewport on small screens.
   let visibility: IntersectionObserver | undefined;
@@ -224,7 +293,9 @@ export function setupCube(explorer: HTMLElement) {
     inset = top;
     visibility?.disconnect();
     visibility = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) settle();
+      visible = entry.isIntersecting;
+      if (!visible) settle();
+      syncIdle();
     }, { rootMargin: `-${inset}px 0px 0px` });
     visibility.observe(stage);
   }
@@ -246,26 +317,30 @@ export function setupCube(explorer: HTMLElement) {
   explorer.classList.add('ready');
   paint();
   describe(Math.max(current, 0));
+  const indicatorSize = new ResizeObserver(alignIndicator);
+  indicatorSize.observe(selectors);
+  links.forEach(link => indicatorSize.observe(link));
   if (current < 0) {
     // A repeated fragment can trigger native scrolling without a hashchange.
     // Align that scroll with the cube, including when the description is below it.
     const section = explorer.closest('section')!;
-    const previewBox = explorer.querySelector<HTMLElement>('#division-preview')!;
     function alignPreview() {
-      const offset = previewBox.getBoundingClientRect().top - section.getBoundingClientRect().top;
+      const offset = preview.getBoundingClientRect().top - section.getBoundingClientRect().top;
       explorer.style.setProperty('--preview-offset', offset + 'px');
     }
     alignPreview();
     const observer = new ResizeObserver(alignPreview);
     observer.observe(section);
     observer.observe(explorer);
-    observer.observe(previewBox);
+    observer.observe(preview);
     // The freely dragged face only becomes a destination once its link is opened.
-    previewBox.addEventListener('click', event => {
+    preview.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if ((event.target as Element).closest('a.visit')) history.replaceState(history.state, '', links[selected].hash);
     });
     window.addEventListener('hashchange', openLink);
     openLink();
   }
+  // Settle the initial selection, including a direct link, before animating switches.
+  preview.classList.add('can-switch');
 }

@@ -8,14 +8,17 @@
 | Astro 7.5.1 | Builds the homepage, four division pages, projects index, individual stories, gallery index and event albums into static HTML in `dist/`. |
 | Astro content collections and JSON | Validate project and event files, generate one page per slug and reuse project metadata on division pages. Shared sections render text, images and captioned videos. See [CONTENT_MODEL.md](CONTENT_MODEL.md). |
 | Playwright and ultrahtml | Check Firefox journeys and inspect internal links, fragments and assets in the static build. |
+| Three.js 0.187.0 and GLB | Division pages import the WebGL 2 viewer within 160px of the viewport when FX is on. Only the current model loads. Rendering happens on setup, resize and interaction. |
 | Inline SVG and scoped CSS | Each division has an interactive illustration controlled by a native range input and a static fallback. |
-| Anime.js 5.0.1 | The entrance and visible cube previews load the timeline module on demand when FX is enabled. |
-| CSS 3D | The hero emblem uses extruded shapes. Six HTML faces form the separate division cube. DOMMatrix handles free rotation, and the Web Animations API smooths face selection and flicks. |
+| Anime.js 5.0.1 | The entrance loads the timeline module on demand when FX is enabled. |
+| CSS 3D | The hero emblem uses extruded shapes. Six HTML faces form the separate division cube. DOMMatrix handles free rotation, and the Web Animations API smooths face selection and flicks. CSS animates the active SVG and moves the indicator between division labels. |
 | TypeScript | The project extends Astro’s strict configuration. |
 
 See [package.json](package.json) for scripts and the Astro version, [tsconfig.json](tsconfig.json) for compiler settings, and [README.md](README.md) for local development commands.
 
 ## Design references
+
+The downward scroll reveal in `src/scripts/reveal.ts` adapts the [React Bits Fade Content](https://reactbits.dev/animations/fade-content) Mist demo. Native Web Animations combine a 1.8-second opacity and blur fade with expanding soft gradient masks. The site uses no React or GSAP runtime for this effect.
 
 The project’s [shadcn skill](.agents/skills/shadcn/SKILL.md) and [MCP configuration](.codex/config.toml) provide access to component references. The homepage adapts the Navigation Menu, Empty and Item examples using native links, Astro components and scoped CSS. Keep the club’s colors, typography, accessible focus styles and FX settings when adapting future examples.
 
@@ -28,7 +31,6 @@ The shadcn Carousel and Dialog examples informed the control grouping and access
 | Technology | Where it fits |
 | --- | --- |
 | Astro components and scoped CSS | Share page layouts, typography, navigation, and media sections. Give each division its own styling and scene. |
-| Three.js and GLB models | Load the viewer and the selected division’s model when its scene approaches the viewport and FX is enabled. A gallery visitor can browse an album without downloading the viewer. |
 | Vercel | Planned host for the static output of `pnpm build`. |
 
 ## FX preference

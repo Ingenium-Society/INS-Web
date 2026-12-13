@@ -1,4 +1,5 @@
 ---
+import BackLink from '../../components/BackLink.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ShowcaseDrawing from '../../components/ShowcaseDrawing.astro';
 import { getEvents, formatEventDate } from '../../data/events';
@@ -8,11 +9,11 @@ const events = await getEvents();
 <BaseLayout title="Gallery | Ingenium Society Club" description="Photos and video from Ingenium Society Club events.">
   <div class:list={['container', { empty: !events.length }]}>
     <div class="intro">
+      <BackLink fallback="/#gallery" label="Back to gallery section" />
       <h1>Gallery</h1>
       {!events.length && (
         <p>No event albums have been published yet. Explore the engineering behind each division on the homepage.</p>
       )}
-      <a class="back" href="/#gallery"><span aria-hidden="true">←</span> Back to home</a>
     </div>
     {events.length ? (
       <ol>
@@ -36,21 +37,11 @@ const events = await getEvents();
   .container { padding-block: var(--section-space); }
   .intro {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 1rem;
-    flex-wrap: wrap;
   }
   h1 { font-size: clamp(3rem, 7vw, 6.25rem); line-height: 1; letter-spacing: -.055em; }
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: .875rem;
-    min-height: 44px;
-    color: var(--gold);
-    font: 600 1.0625rem var(--display);
-  }
-  .back:hover { text-decoration: underline; text-underline-offset: .25em; }
   .empty {
     display: grid;
     grid-template-columns: 44% 50%;
@@ -58,7 +49,6 @@ const events = await getEvents();
     align-items: center;
     min-block-size: calc(100svh - var(--header-height, var(--header-min)) - 6rem);
   }
-  .empty .intro { flex-direction: column; }
   p { max-width: 40ch; font-size: clamp(1.0625rem, 1.45vw, 1.3125rem); text-wrap: pretty; }
   .drawing { background: radial-gradient(ellipse closest-side, #1a2c50, transparent 135%); }
   ol {

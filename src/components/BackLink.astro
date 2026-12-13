@@ -1,0 +1,64 @@
+---
+interface Props {
+  fallback?: string;
+  label?: string;
+}
+const { fallback, label } = Astro.props;
+---
+<a class="back" href={fallback} hidden={!fallback}>
+  <span aria-hidden="true">←</span> <span data-label>{label}</span>
+</a>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('a.back')!;
+  const nav = (window as Window & {
+    navigation?: { currentEntry: { index: number }; entries(): { url: string | null }[] };
+  }).navigation;
+
+  // Skip section jumps within this document. Navigation entries only expose
+  // the contiguous same-origin history, including after a reload.
+  function previousPage() {
+    if (nav) {
+      const entries = nav.entries();
+      const current = nav.currentEntry.index;
+      for (let i = current - 1; i >= 0; i--) {
+        const url = entries[i].url;
+        if (url && new URL(url).pathname !== location.pathname) {
+          return { url, steps: current - i };
+        }
+      }
+    } else if (history.length > 1 && document.referrer) {
+      const from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        return { url: from.href, steps: 1 };
+      }
+    }
+  }
+
+  const previous = previousPage();
+  if (previous) {
+    link.href = previous.url;
+    link.querySelector('[data-label]')!.textContent = 'Back';
+    link.hidden = false;
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey) return;
+      const target = previousPage();
+      if (!target) return;
+      event.preventDefault();
+      history.go(-target.steps);
+    });
+  }
+</script>
+
+<style>
+  .back:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 44px;
+    color: var(--highlight, var(--gold));
+    font: 600 1rem var(--display);
+  }
+  .back:hover { text-decoration: underline; text-underline-offset: .25em; }
+</style>

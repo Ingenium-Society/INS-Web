@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import BackLink from '../../components/BackLink.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DivisionDrawing from '../../components/DivisionDrawing.astro';
 import ProjectList from '../../components/ProjectList.astro';
@@ -10,6 +11,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.title.l
 <BaseLayout title="Projects | Ingenium Society Club" description="Explore student engineering projects across the four divisions of Ingenium Society Club.">
   <div class:list={['container', { empty: !projects.length }]}>
     <div>
+      <BackLink fallback="/#projects" label="Back to projects section" />
       <h1>Projects</h1>
       {!projects.length && (
         <p>No project stories have been published yet. Choose a division to explore its diagrams and example builds.</p>
@@ -20,8 +22,8 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.title.l
     ) : (
       <nav aria-label="Explore divisions">
         {divisions.map(({ id, slug, label, accent }) => (
-          <a href={`/divisions/${slug}/`} style={{ '--accent': accent }}>
-            <span><DivisionDrawing id={id} /></span>
+          <a class="division-tile" href={`/divisions/${slug}/`} style={{ '--accent': accent }}>
+            <span><DivisionDrawing id={id} network /></span>
             {label}
           </a>
         ))}
@@ -33,7 +35,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.title.l
 <style>
   .container { padding-block: var(--section-space); }
   h1 {
-    margin: 0 0 2rem;
+    margin: 1rem 0 2rem;
     font-size: clamp(3rem, 7vw, 6.25rem);
     line-height: 1;
     letter-spacing: -.055em;
@@ -61,7 +63,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.title.l
   }
   nav::before { inset: 50% 0 auto; border-top: 1px dashed #546581; }
   nav::after { inset: 0 auto 0 50%; border-left: 1px dashed #546581; }
-  a {
+  nav a {
     display: grid;
     justify-items: center;
     align-content: start;
@@ -70,11 +72,19 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.title.l
     font: 600 clamp(1rem, 1.7vw, 1.5rem)/1.25 var(--display);
     text-align: center;
   }
-  a:hover { color: var(--gold); }
-  span { color: var(--accent); width: clamp(5rem, 12vw, 11rem); }
+  nav a:is(:hover, :focus-visible) { color: var(--gold); }
+  nav span { color: var(--accent); width: clamp(5rem, 12vw, 11rem); }
+  nav a:is(:hover, :focus-visible) span {
+    color: color-mix(in srgb, var(--accent) 55%, white);
+    filter: drop-shadow(0 0 .35rem var(--accent));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-fx="on"]) nav a { transition: color .3s ease; }
+    :global(html[data-fx="on"]) nav span { transition: color .4s ease, filter .4s ease; }
+  }
   @media (max-width: 48rem) {
     .empty { grid-template-columns: minmax(0, 1fr); }
     h1 { margin-bottom: 1rem; }
-    span { width: min(24vw, 9rem); }
+    nav span { width: min(24vw, 9rem); }
   }
 </style>

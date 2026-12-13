@@ -31,7 +31,7 @@ export function privateSite() {
     for (const collection of ['projects', 'events']) mkdirSync(local('src/content', collection), { recursive: true });
     // Keep each temporary build's Astro and Vite caches private.
     mkdirSync(local('node_modules'));
-    for (const name of ['astro', 'animejs']) {
+    for (const name of ['astro', 'animejs', 'three']) {
       symlinkSync(resolve('node_modules', name), local('node_modules', name), 'junction');
     }
   } catch (error) {
