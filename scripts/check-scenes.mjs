@@ -21,15 +21,28 @@ try {
   });
   const canvas = page.locator('.scene canvas');
   const svg = page.locator('.scene svg');
-  const input = page.locator('#scene-control');
+  const reset = page.locator('[data-scene-reset]');
+  const viewport = page.locator('.scene .viewport');
+  const orientation = () => canvas.getAttribute('data-orientation');
+  const elapsed = async () => Number(await canvas.getAttribute('data-elapsed'));
+  const phases = {
+    aerospace: ['Flight mechanics','Automotive dynamics','Gears and reciprocating motion'],
+    mechatronics: ['Sensors and control circuits','Electronic actuation','Robotic pick and place'],
+    software: ['Software development','API and networking','Language model inference','Infrastructure and testing'],
+    biotech: ['Germination','Ecosystem growth','Rainfall and groundwater recharge','Seed dispersal and renewal','Regeneration'],
+  };
+  async function ready() {
+    await viewport.scrollIntoViewIfNeeded();
+    await canvas.waitFor({timeout:30000});
+    await page.waitForFunction(() => document.querySelector('.scene canvas')?.dataset.playing === 'true');
+  }
   const fx = page.locator('#fx');
   const pilot = '/divisions/aerospace-mechanical/';
   async function fallback() {
     await svg.waitFor({ state: 'visible' });
     assert.equal(await canvas.count(), 0);
-    const before = await input.inputValue();
-    await input.press(before === '0' ? 'ArrowRight' : 'ArrowLeft');
-    assert.notEqual(await input.inputValue(), before);
+    assert.equal(await page.locator('.scene input[type=range]').count(), 0);
+    assert(await reset.isHidden());
   }
   // Keep the first load below the fold, then interrupt the module itself.
   await page.setViewportSize({ width: 320, height: 180 });
@@ -49,6 +62,7 @@ try {
   assert.deepEqual(assets, []);
   const started = page.waitForRequest('**/scene-viewer*.js');
   await page.setViewportSize({ width: 390, height: 844 });
+  await viewport.scrollIntoViewIfNeeded();
   await started;
   await fx.click();
   await page.waitForFunction(() => window.lastContext?.isContextLost());
@@ -65,7 +79,7 @@ try {
   await fallback();
   assert.deepEqual(assets, []);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await canvas.waitFor();
+  await ready();
   assert(assets.some(path => path.includes('scene-viewer')));
   await fx.click();
   await fallback();
@@ -74,7 +88,7 @@ try {
   await fallback();
   assert.deepEqual(assets, []);
   await fx.click();
-  await canvas.waitFor();
+  await ready();
   console.log('Reduced motion, FX toggling and saved preference passed.');
 
   for (const path of ['/', '/projects/', '/gallery/']) {
@@ -86,37 +100,73 @@ try {
   for (const [id, slug] of Object.entries(divisions)) {
     assets.length = 0;
     await page.goto('/divisions/' + slug + '/');
-    await canvas.waitFor();
+    await ready();
     assert.deepEqual(assets.filter(p => p.endsWith('.glb')), ['/models/' + id + '.glb']);
     assert(await svg.isHidden());
-    await input.press('Home');
-    if (id === 'software') assert.equal(await svg.locator('#code').textContent(), '');
+    assert.equal(await page.locator('.scene input[type=range]').count(), 0);
+    assert(await reset.isVisible());
+    const originalView = await orientation();
+    const firstTime = await elapsed();
     const first = await canvas.screenshot();
-    // A complete turn would render the same heading as zero.
-    await input.press(id === 'aerospace' ? 'PageUp' : 'End');
-    assert(!first.equals(await canvas.screenshot()));
-    if (id === 'software') {
-      await fx.click();
-      await svg.waitFor();
-      assert.match(await svg.locator('#code').textContent(), /print\("Average",result\)/);
-      await input.press('Home');
-      assert.equal(await svg.locator('#code').textContent(), '');
-      await input.press('PageUp');
-      assert.match(await svg.locator('#code').textContent(), /^# Sensor/);
-      await fx.click();
-      await canvas.waitFor();
-    }
     await canvas.press('ArrowRight');
-    assert.equal(await canvas.getAttribute('aria-valuenow'), '10');
+    const horizontal = await orientation();
+    assert.notEqual(horizontal,originalView);
+    await canvas.press('ArrowUp');
+    const vertical = await orientation();
+    assert.notEqual(vertical,horizontal);
+    const bounds = await canvas.boundingBox();
+    assert(bounds);
+    await page.mouse.move(bounds.x+bounds.width*.5,bounds.y+bounds.height*.5);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x+bounds.width*.72,bounds.y+bounds.height*.73,{steps:7});
+    await page.mouse.up();
+    assert.notEqual(await orientation(),vertical);
+    assert(!first.equals(await canvas.screenshot()));
+    await reset.click();
+    assert.equal(await orientation(),originalView);
+    assert((await elapsed()) >= firstTime);
+    await canvas.press('ArrowDown');
+    assert.notEqual(await orientation(),originalView);
     await canvas.press('Home');
-    assert.equal(await canvas.getAttribute('aria-valuenow'), '0');
-    console.log(id, 'passed model isolation and slider rendering.');
+    assert.equal(await orientation(),originalView);
+    const before = await elapsed();
+    await page.waitForFunction(t => Number(document.querySelector('.scene canvas')?.dataset.elapsed)>t+.25,before);
+    if (id === 'aerospace') {
+      await page.locator('footer').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('.scene canvas')?.dataset.playing === 'false');
+      const stopped = await elapsed();
+      await page.waitForTimeout(400);
+      assert.equal(await elapsed(),stopped);
+      await ready();
+      await page.waitForFunction(t => Number(document.querySelector('.scene canvas')?.dataset.elapsed)>t+.2,stopped);
+      await page.evaluate(() => {
+        Object.defineProperty(document,'hidden',{value:true,configurable:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await page.waitForFunction(() => document.querySelector('.scene canvas')?.dataset.playing === 'false');
+      const hidden = await elapsed();
+      await page.waitForTimeout(400);
+      assert.equal(await elapsed(),hidden);
+      await page.evaluate(() => {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await ready();
+    }
+    // Use the actual clock and verify every phase, including the loop.
+    for (const phase of [...phases[id].slice(1),phases[id][0]]) {
+      await page.waitForFunction(name => document.querySelector('.scene canvas')?.dataset.phase === name,
+        phase,{timeout:45000});
+      assert.equal(await page.locator('[data-scene-stage]').textContent(),phase);
+    }
+    console.log(id, 'passed automatic looping, model isolation and unrestricted inspection.');
   }
 
   await canvas.evaluate(el => el.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
   await fallback();
   await page.route('**/*.glb', route => route.fulfill({ body: 'unreadable' }));
   await page.goto(pilot);
+  await viewport.scrollIntoViewIfNeeded();
   await page.waitForLoadState('networkidle');
   await fallback();
   await page.unroute('**/*.glb');
@@ -127,13 +177,14 @@ try {
   await page.route('**/*.glb', async route => { await pending; await route.continue(); });
   const request = page.waitForRequest('**/*.glb');
   await page.reload();
+  await viewport.scrollIntoViewIfNeeded();
   await request;
   await fx.click();
   release();
   await page.waitForLoadState('networkidle');
   await fallback();
   await fx.click();
-  await canvas.waitFor();
+  await ready();
   console.log('Interrupted load and retry passed.');
 
   await page.addInitScript(() => {

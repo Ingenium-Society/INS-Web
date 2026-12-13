@@ -179,12 +179,9 @@ async function checkJourneys(page) {
     assert.equal(await transform(), orientation);
     assert.equal(await leader.getAttribute('visibility'), 'visible');
     assert(await page.locator(`#division-preview #${id}`).isVisible());
-    const control = page.getByRole('slider');
-    await control.press('Home');
-    await control.press('ArrowRight');
-    assert.equal(await control.inputValue(), '1');
-    await control.tap();
-    assert.notEqual(await control.inputValue(), '1');
+    assert(await page.locator('.scene svg').isVisible());
+    assert.equal(await page.locator('.scene input[type=range]').count(), 0);
+    assert(await page.locator('[data-scene-reset]').isHidden());
     await page.goBack();
     await page.waitForURL('/#' + id);
     assert.equal(await link.getAttribute('href'), path);
@@ -345,7 +342,8 @@ async function checkStatic(page) {
     await page.locator('#' + id + ' .visit').click();
     await page.waitForURL('/divisions/' + slug + '/');
     assert(await page.locator('.scene svg').isVisible());
-    assert(await page.locator('#scene-control').isHidden());
+    assert.equal(await page.locator('.scene input[type=range]').count(), 0);
+    assert(await page.locator('[data-scene-reset]').isHidden());
     assert.equal(await page.locator('#division-preview .visit:visible').count(), 3);
     assert.equal(await page.locator('.brand').getAttribute('href'), '/#' + id);
     await page.locator('.back').click();

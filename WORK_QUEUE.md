@@ -30,8 +30,9 @@ States are **ready**, **active**, **review**, **done**, **waiting** and **blocke
 | P6b | waiting | P6a and verified event material | Add cleared albums. Check dates, media rights, captions and references to published project slugs. Omit optional links until their targets exist. |
 | P7a | done | Q1 and one suitable model with usage rights | Pilot the first on-demand division scene. Add Three.js only here. Compare against the existing SVG fallback on a phone-sized viewport. Verify load gating, loss of WebGL, interrupted loads, FX-off cleanup and no viewer requests on unrelated pages. |
 | P7b | done | P7a and remaining models | Roll out one division at a time. Record a separate result per division. Keep existing illustrations for unavailable models. |
+| P7c | review | P7b | Replace single-mechanism sliders with autonomous engineering showcases, unrestricted inspection, multi-model transitions and motion gating. Feature branch implemented; runtime verification outstanding. |
 | P8a | active | P5b and P6a | Audit the integrated site locally. Test the full visitor journeys, content integrity, accessibility, media loading, browser coverage and performance. Repair regressions. Repeat affected checks after any later content or scene change. |
-| P8b | waiting | P8a, Q2, P5c, P6b and P7b or explicit owner deferrals for outstanding items | Prepare a local release candidate with evidence, known gaps, a rollback plan and a preview. Rerun affected checks on that candidate. Record any approved deferrals. Leave deployment pending a separate explicit instruction. |
+| P8b | waiting | P8a, Q2, P5c, P6b, P7b and P7c or explicit owner deferrals for outstanding items | Prepare a local release candidate with evidence, known gaps, a rollback plan and a preview. Rerun affected checks on that candidate. Record any approved deferrals. Leave deployment pending a separate explicit instruction. |
 
 **Scheduling example.** If project photos are missing after P5b, leave P5c waiting and proceed to P6a using private fixtures. If GLB files are also missing, run P8a on the current site. Describe this as an engineering audit. Release readiness still depends on P8b.
 
@@ -100,3 +101,8 @@ Codex · 14 December 2026 Jakarta · Local feature only. Active face lighting, f
 Active face glow and looping SVGs now follow the front face during idle rotation and inspection. The indicator slides between labels, including across mobile rows. Incoming sections start hidden and blurred below the fold, and outgoing sections fade near the header in browsers with view timelines. Native links and direct entries remain available. No deployment.
 
 Verification in `.local-runs/cube-glow/` includes final-build.log (7 pages, 106 internal links, 66 asset references), types.log (37 files clean), verify.log (Chromium and Firefox first-frame sampling, chapter exit, direct entry and idle handoff), hover.log (control pause/resume) and qa/qa.log (all four animations, marker alignment, drag, FX off, reduced motion and static pages). Desktop and simulated phone widths only.
+
+
+## P7c autonomous division showcases
+
+Feature branch: feature/p7c-autonomous-division-showcases, based on 80bc182. Owner authorized branch implementation and deferred PR creation. Reuse the four original GLBs with procedural Three.js assemblies and effects, quaternion-based inspection, automatic sequences, visible/tab motion gating and static fallbacks. P7c is in review: browser/build checks cannot be run in this connected environment. Before opening or merging a PR, verify pnpm check:site, pnpm check:browser, pnpm check:scenes, pnpm check:projects and pnpm check:gallery in the project checkout, inspect the visual demonstrations and test touch devices. Reconcile P8a after verification. No production deployment.

@@ -9,12 +9,12 @@ interface Props {
   id: (typeof divisions)[number]['id'];
 }
 const scenes = {
-  aerospace: { Drawing: Flight, label: 'Aircraft heading', max: 360, initial: 34, unit: '°' },
-  mechatronics: { Drawing: Servo, label: 'Servo angle', max: 180, initial: 58, unit: '°' },
-  software: { Drawing: Laptop, label: 'Code typed', max: 100, initial: 65, unit: '%' },
-  biotech: { Drawing: Groundwater, label: 'Groundwater level', max: 100, initial: 48, unit: '%' },
+  aerospace: { Drawing: Flight, title: 'Flight mechanics', initial: 34, summary: 'Aircraft, automotive dynamics and mechanical assemblies.' },
+  mechatronics: { Drawing: Servo, title: 'Electronic actuation', initial: 58, summary: 'Control circuits, actuators and robotic systems.' },
+  software: { Drawing: Laptop, title: 'Software development', initial: 100, summary: 'Code, API requests, AI output and computing infrastructure.' },
+  biotech: { Drawing: Groundwater, title: 'Ecosystem growth', initial: 48, summary: 'Germination, plant growth, rainfall and ecosystem renewal.' },
 };
-const { Drawing, label, max, initial, unit } = scenes[Astro.props.id];
+const { Drawing, title, initial, summary } = scenes[Astro.props.id];
 ---
 <figure class="scene" style={{ '--reading': initial }}>
   <div class="viewport" data-model={Astro.props.id}>
@@ -22,52 +22,24 @@ const { Drawing, label, max, initial, unit } = scenes[Astro.props.id];
       stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
       <Drawing />
     </svg>
-    <span id="scene-help">Drag or use arrow keys to rotate</span>
   </div>
   <figcaption>
-    <label for="scene-control">{label}</label>
-    <output for="scene-control" aria-live="off">{initial}{unit}</output>
-    <input id="scene-control" type="range" min="0" max={max} value={initial} data-unit={unit} hidden />
+    <div class="scene-caption">
+      <span data-scene-stage>{title}</span>
+      <button type="button" data-scene-reset hidden>Reset view</button>
+    </div>
+    <span class="scene-summary">{summary}</span>
+    <span id="scene-help">Drag in any direction, or use arrow keys to inspect. Home resets the view. Turn FX off to pause motion.</span>
   </figcaption>
 </figure>
 
 <script>
-  import { editor } from '../../scripts/editor';
   const scene = document.querySelector<HTMLElement>('.scene')!;
-  const control = scene.querySelector('input')!;
-  const readout = scene.querySelector('output')!;
-  const code = scene.querySelector('#code');
-  const caret = scene.querySelector('#caret');
-  function typeCode() {
-    if (!code || !caret) return;
-    const { tokens, x, y } = editor(control.valueAsNumber);
-    code.replaceChildren(...tokens.map(token => {
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.textContent = token.text;
-      text.setAttribute('x', String(token.x));
-      text.setAttribute('y', String(token.y));
-      text.setAttribute('fill', token.color);
-      return text;
-    }));
-    caret.setAttribute('x', String(x));
-    caret.setAttribute('y', String(y - 39));
-  }
-
-  function update() {
-    typeCode();
-    scene.style.setProperty('--reading', control.value);
-    control.style.setProperty('--fill', (control.valueAsNumber / Number(control.max)) * 100 + '%');
-    readout.value = control.value + control.dataset.unit;
-    control.setAttribute('aria-valuetext', readout.value);
-  }
-  update();
-  control.hidden = false;
-  control.addEventListener('input', update);
-  window.addEventListener('pageshow', update);
-
   const surface = scene.querySelector<HTMLElement>('.viewport')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let session: AbortController | undefined;
   let nearby = false;
+  let failed = false;
 
   function stop() {
     session?.abort();
@@ -77,29 +49,39 @@ const { Drawing, label, max, initial, unit } = scenes[Astro.props.id];
   async function start() {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
-    if (!context) return;
+    if (!context) { failed = true; return; }
     session = new AbortController();
     const { signal } = session;
-    // Release even while the module is in flight. Let the renderer dispose first.
+    // Release even if the module or model is still loading.
     signal.addEventListener('abort', () => queueMicrotask(() => {
       if (!context.isContextLost()) context.getExtension('WEBGL_lose_context')?.loseContext();
     }), { once: true });
-    canvas.addEventListener('webglcontextlost', stop, { signal });
+    canvas.addEventListener('webglcontextlost', () => {
+      failed = true;
+      stop();
+    }, { signal });
     try {
       const { mountScene } = await import('../../scripts/scene-viewer');
-      if (!signal.aborted) await mountScene(surface, control, canvas, context, signal);
+      if (!signal.aborted) await mountScene(surface, canvas, context, signal);
     } catch (error) {
       if (!signal.aborted) {
         console.warn('Using the division illustration instead.', error);
+        failed = true;
         stop();
       }
     }
   }
 
   function sync() {
-    if (document.documentElement.dataset.fx !== 'on') stop();
-    else if (nearby && !session) void start();
-    else if (!nearby && !surface.querySelector('canvas')) stop();
+    const enabled = document.documentElement.dataset.fx === 'on' && !motion.matches;
+    if (!enabled) {
+      failed = false;
+      stop();
+    } else if (nearby && !document.hidden && !session && !failed) {
+      void start();
+    } else if (!nearby && !surface.querySelector('canvas')) {
+      stop();
+    }
   }
 
   const observer = new IntersectionObserver(([entry]) => {
@@ -108,6 +90,8 @@ const { Drawing, label, max, initial, unit } = scenes[Astro.props.id];
   }, { rootMargin: '160px' });
   observer.observe(surface);
   document.addEventListener('fxchange', sync);
+  document.addEventListener('visibilitychange', sync);
+  motion.addEventListener('change', sync);
   window.addEventListener('pagehide', () => {
     nearby = false;
     observer.disconnect();
@@ -125,70 +109,37 @@ const { Drawing, label, max, initial, unit } = scenes[Astro.props.id];
     width: 100%;
     height: 100%;
     cursor: grab;
-    touch-action: pan-y pinch-zoom;
+    touch-action: none;
   }
   .viewport :global(canvas:active) { cursor: grabbing; }
-  #scene-help {
-    display: none;
-    position: absolute;
-    bottom: -1.25rem;
-    width: 100%;
-    text-align: center;
-    color: var(--muted);
-    font-size: .875rem;
-    pointer-events: none;
-  }
+  .viewport :global(canvas:focus-visible) { outline: 2px solid currentColor; outline-offset: -3px; border-radius: .5rem; }
   .viewport:has(canvas) svg { visibility: hidden; }
-  .viewport:has(canvas) #scene-help { display: block; }
   svg { display: block; width: 100%; }
   figcaption {
-    max-width: 25rem;
-    width: 88%;
+    max-width: 29rem;
+    width: 96%;
     margin: .75rem auto 0;
+    text-align: center;
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 0 1rem;
-    font: 600 1rem var(--display);
+    gap: .35rem;
   }
-  @media (scripting: enabled) {
-    figcaption { grid-template-rows: auto 44px; padding-top: 1.25rem; }
-  }
-  label { color: var(--white); }
-  output { font-variant-numeric: tabular-nums; }
-  input {
-    grid-column: 1 / -1;
-    width: 100%;
-    height: 44px;
-    margin: 0;
-    accent-color: var(--highlight);
+  .scene-caption { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .45rem .9rem; min-height: 2.75rem; }
+  [data-scene-stage] { color: var(--white); font: 600 1rem var(--display); }
+  [data-scene-reset] {
+    appearance: none;
+    background: transparent;
+    color: var(--highlight);
+    border: 1px solid currentColor;
+    border-radius: .35rem;
+    min-height: 44px;
+    padding: .3rem .7rem;
+    font: inherit;
+    font-size: .8rem;
     cursor: pointer;
-    touch-action: pan-y;
   }
-  input:focus-visible { outline-offset: -2px; }
-  @media (forced-colors: none) {
-    input {
-      appearance: none;
-      background: linear-gradient(to right, var(--highlight) var(--fill), #495570 var(--fill)) center / 100% 4px no-repeat;
-    }
-    input::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border: 3px solid var(--highlight);
-      border-radius: 50%;
-      background: var(--navy);
-    }
-    input::-webkit-slider-thumb {
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border: 3px solid var(--highlight);
-      border-radius: 50%;
-      background: var(--navy);
-    }
-  }
-  @media (max-width: 48rem) {
-    .scene { max-width: 26rem; }
-    figcaption { width: 100%; }
-  }
+  [data-scene-reset][hidden] { display: none; }
+  .scene-summary, #scene-help { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+  #scene-help { display: none; }
+  .scene:has(canvas) #scene-help { display: block; }
+  @media (max-width: 48rem) { .scene { max-width: 26rem; } }
 </style>
