@@ -1,0 +1,213 @@
+<div id="entrance" hidden>
+  {['left', 'right'].map(side => (
+    <div class:list={['door', side]} aria-hidden="true">
+      <div class="track">
+        <div class="bolt"></div>
+      </div>
+      {/* Each leaf clips one half of the same full-size mechanism. */}
+      <div class="hub">
+        <svg class="dial" viewBox="0 0 400 400" fill="none">
+          <circle cx="200" cy="200" r="192" stroke="#96aacc" stroke-width="2" />
+          <circle cx="200" cy="200" r="182" stroke="#070d1c" stroke-width="15" />
+          <circle cx="200" cy="200" r="182" stroke="#c5ab68" stroke-width="8"
+            pathLength="120" stroke-dasharray=".14 .86" />
+          <circle cx="200" cy="200" r="164" stroke="#516889" stroke-width="2" />
+          <circle cx="200" cy="200" r="146" stroke="#192b47" stroke-width="32" />
+          <circle cx="200" cy="200" r="123" stroke="#e2c677" stroke-width="2" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <g transform={`rotate(${i * 45} 200 200)`}>
+              <path d="M170 55 178 45H222L230 55 222 65H178Z" fill="#091328" stroke="#516889" />
+              <path d="M183 55h34" stroke="var(--gold)" stroke-width="5" />
+              <circle cx="200" cy="54" r="6" transform="rotate(22.5 200 200)" fill="#0a1123" stroke="#879abd" />
+              <path d="M196 54h8" transform="rotate(22.5 200 200)" stroke="#879abd" stroke-width="2" />
+            </g>
+          ))}
+        </svg>
+        <img src="/logo/logo-mark-light.png" width="200" height="184" alt="" />
+      </div>
+      <div class="seam"></div>
+    </div>
+  ))}
+  <button type="button">
+    Skip intro
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="m3 3 6 5-6 5M13 2v12" />
+    </svg>
+  </button>
+</div>
+
+<script is:inline>
+  // Close the doors before the hero paints. Fail open if the module never arrives.
+  {
+    const entrance = document.getElementById('entrance');
+    const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    if (document.documentElement.dataset.fx === 'on' && !location.hash && !back && Math.abs(scrollY) <= 1) {
+      entrance.hidden = false;
+      setTimeout(() => {
+        if (!entrance.hasAttribute('data-playing')) entrance.hidden = true;
+      }, 900);
+    }
+  }
+</script>
+
+<script>
+  import type { Timeline } from 'animejs/timeline';
+
+  const entrance = document.querySelector<HTMLElement>('#entrance');
+  if (entrance && !entrance.hidden) playEntrance(entrance);
+
+  async function playEntrance(doors: HTMLElement) {
+    const skip = doors.querySelector('button')!;
+    const intro = document.querySelector<HTMLElement>('.intro')!;
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let timeline: Timeline | undefined;
+
+    function finish() {
+      listeners.abort();
+      timeline?.cancel();
+      intro.style.removeProperty('transform');
+      if (document.activeElement === skip) {
+        intro.querySelector('a')?.focus({ preventScroll: true });
+      }
+      doors.hidden = true;
+    }
+
+    skip.addEventListener('click', finish, { signal });
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') finish();
+    }, { signal });
+    window.addEventListener('pagehide', finish, { signal });
+    window.addEventListener('hashchange', finish, { signal });
+    // Native snap may align the first chapter by a fraction of a CSS pixel.
+    window.addEventListener('scroll', () => {
+      if (Math.abs(scrollY) > 1) finish();
+    }, { signal, passive: true });
+    intro.addEventListener('focusin', finish, { signal });
+    document.addEventListener('fxchange', finish, { signal });
+
+    try {
+      if (document.documentElement.dataset.fx !== 'on' || location.hash || Math.abs(scrollY) > 1) return finish();
+      const { createTimeline } = await import('animejs/timeline');
+      if (signal.aborted || doors.hidden) return finish();
+      doors.dataset.playing = '';
+      timeline = createTimeline({ autoplay: false, onComplete: finish });
+      timeline
+        .add('.dial', { rotate: '45deg', duration: 540, ease: 'inOut(3)' }, 90)
+        .add('.bolt', { x: '-80%', duration: 300, ease: 'inOut(2)' }, 345)
+        .add('.seam', { opacity: [0, 1], duration: 240 }, 415)
+        .add('.door.left', { x: '-101%', duration: 980, ease: 'inOut(3)' }, 660)
+        .add('.door.right', { x: '101%', duration: 980, ease: 'inOut(3)' }, 660)
+        .add(intro, { y: [15, 0], duration: 710, ease: 'out(3)' }, 940)
+        .play();
+    } catch {
+      finish();
+    }
+  }
+</script>
+
+<style>
+  #entrance {
+    container-type: size;
+    --size: min(25rem, 72vw, 54svh, 60cqh);
+    --center: min(46%, 38svh);
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .door {
+    pointer-events: auto;
+    position: absolute;
+    inset-block: 0;
+    width: 50%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at var(--edge) var(--center), #2b456c, transparent 78%),
+      repeating-linear-gradient(0deg, transparent 0 3px, #c8daff04 3px 4px),
+      linear-gradient(#0a1227, #14233d 48%, #090f22);
+    box-shadow: inset 0 0 0 1px #566c89, inset 0 0 0 6px #101b31, inset 0 0 0 8px #2c405d;
+  }
+  .left { left: 0; --edge: 100%; }
+  .right { right: 0; --edge: 0%; }
+  .door::before {
+    content: '';
+    position: absolute;
+    inset: 6% 5%;
+    background: linear-gradient(#243958, #091329);
+    clip-path: polygon(0 0, 90% 0, 100% 12%, 100% 88%, 90% 100%, 0 100%, 0 99.6%, 90% 99.6%, 99.6% 88%, 99.6% 12%, 90% .4%, 0 .4%);
+  }
+  .right::before, .right .track { transform: scaleX(-1); }
+  .track {
+    position: absolute;
+    top: calc(var(--center) - var(--size) * .06);
+    width: 100%;
+    height: calc(var(--size) * .12);
+    background: linear-gradient(#000814 15%, #172740 18%, #101c32 82%, #060d1d 85%);
+    box-shadow: 0 -2px #040919, 0 2px #4b5e78;
+  }
+  .bolt {
+    position: absolute;
+    right: calc(var(--size) * .4);
+    width: min(var(--size) * .7, 100% - var(--size) * .4);
+    height: 100%;
+    background:
+      repeating-linear-gradient(115deg, var(--gold) 0 5px, transparent 5px 10px) 12% center / 25% 45% no-repeat,
+      linear-gradient(#8395ad, #374e6d 15%, #172945 70%, #091124);
+    border-inline: 4px solid #9baac2;
+  }
+  .hub {
+    position: absolute;
+    top: var(--center);
+    left: var(--edge);
+    transform: translate(-50%, -50%);
+    width: var(--size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1d3150 0%, #0b142a 40%, #314667 41%, #0b1222 59%, #43597b 70%);
+    box-shadow: 0 0 0 3px #070f23, 0 0 0 5px #7184a3, 0 10px 32px 8px #0009;
+  }
+  .dial { width: 100%; display: block; }
+  img {
+    position: absolute;
+    width: 50%;
+    left: 25%;
+    top: 27%;
+  }
+  .seam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--edge);
+    width: 2px;
+    margin-left: -1px;
+    background: #ffe8a3;
+    box-shadow: 0 0 14px 4px #f9c651aa;
+    opacity: 0;
+  }
+  button {
+    pointer-events: auto;
+    position: absolute;
+    /* Keep the tap target independent of the mechanism's container sizing. */
+    top: min(84%, 70svh);
+    left: 50%;
+    transform: translateX(-50%);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    border: 1px solid #8395ad;
+    border-radius: .4rem;
+    background: var(--navy);
+    color: var(--white);
+    padding: .6rem 1rem;
+    font: 500 .9375rem var(--display);
+    white-space: nowrap;
+  }
+  button:hover { color: var(--gold); border-color: currentColor; }
+  @media (max-height: 30rem) {
+    #entrance { --center: 36svh; }
+    button { top: 1rem; left: auto; right: 1rem; transform: none; }
+  }
+</style>

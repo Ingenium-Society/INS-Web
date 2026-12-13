@@ -1,0 +1,48 @@
+<defs>
+  <linearGradient id="wing" x2=".1" y2="1">
+    <stop stop-color="#ffba8a" /><stop offset=".45" stop-color="#a84a27"/><stop offset="1" stop-color="#402231"/>
+  </linearGradient>
+  <linearGradient id="body">
+    <stop stop-color="#753820"/><stop offset=".36" stop-color="#fdac77"/><stop offset=".68" stop-color="#cd5a27"/><stop offset="1" stop-color="#51232a"/>
+  </linearGradient>
+</defs>
+<g transform="translate(280 220)">
+  <g opacity=".55">
+    <circle r="208" stroke-dasharray="2 6"/>
+    <circle r="178" />
+    <circle r="115" stroke-dasharray="6 6"/>
+    <circle r="64" />
+    <path d="M-265 0H265M0-178V178M-126-126 126 126M126-126-126 126" stroke-dasharray="4 6" />
+  </g>
+  {Array.from({length: 72}, (_, i) => (
+    <path transform={`rotate(${i * 5})`} d={i % 3 ? 'M0-178v6' : 'M0-178v12'}
+      opacity={i % 3 ? .45 : 1} stroke-width={i % 3 ? 1 : 2.5} />
+  ))}
+  {['N','E','S','W'].map((name, i) => (
+    <g transform={`rotate(${i * 90}) translate(0 -193)`}>
+      <text text-anchor="middle" y="6" transform={`rotate(${-i * 90})`} fill="currentColor" stroke="none" font-size="18" font-weight="bold">{name}</text>
+    </g>
+  ))}
+  <g class="heading">
+    <path d="M-9-216H9L0-202Z" fill="currentColor"/>
+    <path d="M0-202V-146M0 142V207" stroke-width="2.4"/>
+    {[-1,1].map(side => (
+      <g transform={`scale(${side} 1)`}>
+        <path d="M12-47 134 15 142 9 138 30 13 7Z M7 93 51 119 53 132 4 122Z" fill="url(#wing)" />
+        <path d="M11-36 130 18 35-3 19-9M13-5 131 22M16 108 45 123 14 116M79-11V18M113 5V24" stroke-width="1" />
+        <path d="M43-27V-43Q52-49 61-43V-18M43 13V21H61V16" fill="url(#body)" />
+        <path d="M43-35H61M50-45V-25M41-21 65-9" />
+        <path d="M127 13V28" stroke="white" stroke-width="3"/>
+      </g>
+    ))}
+    <path d="M0-148C12-139 15-123 15-96V26L6 119 0 135-6 119-15 26V-96C-15-123-12-139 0-148Z" fill="url(#body)" />
+    <path d="M-11-117Q0-129 11-117L9-107Q0-115-9-107Z" fill="#14243b" />
+    <path d="M-10-92V-52M10-92V-52M-10 15V51M10 15V51" stroke="#2e1923" stroke-width="3" stroke-dasharray="1 5"/>
+    <path d="M0 74 3 111 0 139-3 111Z" fill="#622b24"/>
+    <path d="M-14-98H14M-13 60H13" opacity=".65"/>
+  </g>
+</g>
+
+<style>
+  .heading { transform: rotate(calc(var(--reading) * 1deg)); }
+</style>

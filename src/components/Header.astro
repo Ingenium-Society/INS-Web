@@ -1,0 +1,205 @@
+---
+interface Props { divisionId?: string }
+const { divisionId } = Astro.props;
+const { pathname } = Astro.url;
+const home = pathname === '/';
+const returnHref = divisionId ? `/#${divisionId}` : undefined;
+const links = [
+  ['top', 'Home'],
+  ['about', 'About'],
+  ['divisions', 'Divisions'],
+  ['projects', 'Projects'],
+  ['gallery', 'Gallery'],
+] as const;
+---
+<header>
+  <div class="container">
+    <a href={returnHref ?? (home ? '/#top' : '/')} class="brand" aria-label="Ingenium Society Club home">
+      <picture>
+        <source media="(min-width: 38.01rem) and (max-width: 55rem)" srcset="/logo/logo-mark-light.png" width="200" height="184" />
+        <img src="/logo/logo-lockup-light.png" width="480" height="94" alt="Ingenium Society" />
+      </picture>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {links.map(([id, label]) => {
+          const direct = !home && (id === 'projects' || id === 'gallery');
+          const href = id === 'divisions' && returnHref ? returnHref : direct ? `/${id}/` : `/#${id}`;
+          const current = !home && pathname.startsWith(`/${id}/`);
+          return (
+            <li>
+              <a href={href} data-section={home ? id : undefined}
+                aria-current={current ? (pathname === href ? 'page' : 'location') : undefined}>
+                {label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+    <button id="fx" type="button" role="switch" aria-checked="false" aria-label="FX animations" hidden>
+      FX <span aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector('header')!;
+  const root = document.documentElement;
+  const links = [...header.querySelectorAll<HTMLAnchorElement>('a[data-section]')];
+  const sections = links.map(link => document.getElementById(link.dataset.section!)!);
+  let height = 0;
+
+  function updateCurrent() {
+    // The chapter covering most of the space below the sticky navigation wins.
+    const line = (height + innerHeight) / 2;
+    const bottom = scrollY + innerHeight >= root.scrollHeight - 2;
+    const current = scrollY <= 0 ? 0 : bottom ? sections.length - 1 :
+      sections.findLastIndex(section => section.getBoundingClientRect().top <= line);
+    if (links[current]?.hasAttribute('aria-current')) return;
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function measure() {
+    height = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
+    root.style.setProperty('--header-height', height + 'px');
+    if (links.length) updateCurrent();
+  }
+  const observer = new ResizeObserver(measure);
+  observer.observe(header);
+  window.addEventListener('resize', measure);
+
+  if (links.length) {
+    observer.observe(document.querySelector('main')!);
+    window.addEventListener('scroll', updateCurrent, { passive: true });
+    window.addEventListener('pageshow', updateCurrent);
+
+    // Let native anchors handle focus, hashes and history. Smooth only the
+    // explicit jump, leaving direct visits and browser restoration instant.
+    let destination: HTMLElement | undefined;
+    let frame = 0;
+    let expiry = 0;
+    function clearStyle() {
+      cancelAnimationFrame(frame);
+      root.style.removeProperty('scroll-behavior');
+    }
+    function release() {
+      if (!destination) return;
+      clearTimeout(expiry);
+      clearStyle();
+      destination = undefined;
+    }
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element).closest('a');
+      const index = links.findIndex(item => item.href === link?.href);
+      if (index < 0) return;
+      if (root.dataset.fx !== 'on' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      release();
+      destination = sections[index];
+      // No scrollend fires when the anchor already sits at the target.
+      expiry = window.setTimeout(release, 1500);
+      root.style.scrollBehavior = 'smooth';
+      // Firefox resolves the native fragment scroll after the first frame.
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(clearStyle); });
+    });
+    window.addEventListener('scrollend', release);
+    window.addEventListener('wheel', release, { passive: true });
+    window.addEventListener('touchmove', release, { passive: true });
+    window.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.target !== document.getElementById('fx')) release();
+    });
+    window.addEventListener('pagehide', release);
+    document.addEventListener('fxchange', () => {
+      if (root.dataset.fx === 'off' && destination) {
+        destination.scrollIntoView({ behavior: 'instant' });
+        release();
+      }
+    });
+  }
+</script>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--navy);
+    border-bottom: 1px solid var(--line);
+    font: 500 1rem var(--display);
+  }
+  @media (max-height: 15rem) {
+    header { position: relative; }
+  }
+  .container, ul, a, button:not([hidden]) { display: flex; align-items: center; }
+  .container, ul { gap: clamp(1rem, 2.4vw, 2.5rem); }
+  .container { min-height: calc(var(--header-min) - 1px); flex-wrap: wrap; }
+  .brand { width: 13rem; margin-right: auto; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  a, button { min-height: 44px; }
+  nav a { color: var(--muted); position: relative; }
+  nav a:hover, nav a[aria-current] { color: var(--gold); }
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+  }
+  nav a[aria-current]::after { transform: scaleX(1); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-fx="on"]) nav a { transition: color .18s; }
+    :global(html[data-fx="on"]) nav a::after { transition: transform .18s ease-out; }
+  }
+  button {
+    background: none;
+    gap: .7rem;
+    padding: 0;
+    border: 0;
+    color: var(--white);
+    font: 600 .9375rem var(--display);
+  }
+  button::before {
+    content: '';
+    height: 1.5rem;
+    margin-right: calc(2.4vw - .7rem);
+    border-left: 1px solid var(--line);
+  }
+  span {
+    width: 2.625rem;
+    padding: 4px;
+    background: var(--muted);
+    border-radius: 1rem;
+  }
+  span::after {
+    content: '';
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--navy);
+  }
+  button[aria-checked="true"] span { background: var(--gold); }
+  button[aria-checked="true"] span::after { margin-left: auto; }
+  @media (max-width: 55rem) {
+    .brand { width: 3rem; }
+    button::before { display: none; }
+  }
+  @media (max-width: 38rem) {
+    .container { display: grid; grid-template-columns: 1fr auto; gap: 0; }
+    .brand { width: min(11rem, 52vw); }
+    button { grid-area: 1 / 2; }
+    nav { grid-column: 1 / -1; }
+    ul { justify-content: space-between; gap: .25rem; flex-wrap: wrap; }
+    header { font-size: clamp(.8125rem, 4vw, 1rem); }
+    nav a { justify-content: center; min-width: 44px; }
+    nav a:focus-visible { outline-offset: 0; }
+  }
+  @media (max-width: 24rem) {
+    .container { width: calc(100% - 1.5rem); }
+  }
+</style>

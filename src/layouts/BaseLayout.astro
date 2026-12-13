@@ -1,0 +1,91 @@
+---
+import Header from '../components/Header.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  divisionId?: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-fx="off" class:list={{ home: Astro.url.pathname === '/' }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#090e20" />
+    <link rel="icon" href="/logo/favicon.png" />
+    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <script is:inline>
+      // Resolve FX before the first paint, even when storage is blocked.
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const root = document.documentElement;
+      const key = 'insoc-fx';
+      let choice;
+      function readFx() {
+        try { choice = localStorage.getItem(key); } catch {}
+        syncFx();
+      }
+      function syncFx() {
+        const fx = choice === 'on' || choice === 'off' ? choice : motion.matches ? 'off' : 'on';
+        document.getElementById('fx')?.setAttribute('aria-checked', String(fx === 'on'));
+        if (root.dataset.fx !== fx) {
+          root.dataset.fx = fx;
+          document.dispatchEvent(new Event('fxchange'));
+        }
+      }
+      readFx();
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) readFx();
+      });
+      motion.addEventListener('change', syncFx);
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <Header divisionId={Astro.props.divisionId} />
+    <script is:inline>
+      const fxButton = document.getElementById('fx');
+      syncFx();
+      fxButton.hidden = false;
+      fxButton.addEventListener('click', () => {
+        choice = root.dataset.fx === 'on' ? 'off' : 'on';
+        syncFx();
+        try { localStorage.setItem(key, choice); } catch {}
+      });
+    </script>
+    <main id="main"><slot /></main>
+    <footer class="container">
+      <span>Ingenium Society Club</span>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 3;
+    left: var(--gutter);
+    top: -10rem;
+    background: var(--gold);
+    color: var(--navy);
+    padding: .75rem;
+  }
+  .skip:focus { top: .75rem; }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  footer a { padding-block: .75rem; color: var(--gold); }
+  footer a:hover { text-decoration: underline; }
+</style>

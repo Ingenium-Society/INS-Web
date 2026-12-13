@@ -1,0 +1,311 @@
+---
+import { divisions } from '../data/divisions';
+import DivisionDrawing from './DivisionDrawing.astro';
+interface Props {
+  currentId?: (typeof divisions)[number]['id'];
+}
+const { currentId } = Astro.props;
+const current = divisions.findIndex(({ id }) => id === currentId);
+const location = divisions[current];
+---
+<section id="divisions" aria-labelledby="division-heading">
+  <div id="explorer" class="container" data-current={currentId}>
+    <h2 id="division-heading">{location ? 'Explore other divisions' : 'Our divisions'}</h2>
+    <div class="viewer" style={location && { '--location': location.accent, '--yaw': `${-32 - 90 * current}deg` }}>
+      {location && <p class="location">You are here · {location.label}</p>}
+      <div class="stage" role="group" aria-label="Division cube" aria-describedby="cube-help">
+        <svg aria-hidden="true" class="guides" viewBox="0 0 640 520" fill="none">
+          <g stroke="#8ca9d5" opacity=".5">
+            <ellipse cx="320" cy="370" rx="279" ry="122" />
+            <ellipse cx="320" cy="370" rx="260" ry="113" stroke-dasharray="2 5" />
+            <ellipse cx="320" cy="370" rx="231" ry="101" />
+            <path d="M25 241L615 499M25 499L615 241M15 370H625M320 6V516" stroke-dasharray="5 6" />
+            <path d="M62 12L578 238M578 12L62 238M112 85V426M528 85V426" stroke-dasharray="4 5" />
+            <path d="M33 120h16m-8-8v16m542-8h16m-8-8v16M33 370h16m-8-8v16m542-8h16m-8-8v16" />
+          </g>
+          <g stroke="#e2c677">
+            <path d="M41 370a279 122 0 0 0 88 89M599 370a279 122 0 0 0-66-79" stroke-width="2" />
+            <path d="M156 125 72 88H24M484 214l88-38h44M423 446l65 29h68" />
+            <g fill="#f5d788">
+              <circle cx="24" cy="88" r="3" /><circle cx="616" cy="176" r="3" /><circle cx="556" cy="475" r="3" />
+            </g>
+          </g>
+        </svg>
+        <div class="cube" aria-hidden="true">
+          <div class="face lid">
+            <img src="/logo/logo-mark-light.png" width="200" height="184" draggable="false" alt="" />
+          </div>
+          {divisions.map(({ id, accent }, index) => (
+            <div class="face side" data-face={index} style={{ '--accent': accent, '--angle': `${90 * index}deg` }}>
+              {index === current && <span class="pin"></span>}
+              <div class="screen">
+                <DivisionDrawing id={id} />
+              </div>
+            </div>
+          ))}
+          <div class="face base"></div>
+        </div>
+        {location && (
+          <svg aria-hidden="true" class="leader" viewBox="0 0 100 81.25">
+            <line x1="50" y1="0" stroke="currentColor" stroke-width=".42" visibility="hidden" />
+          </svg>
+        )}
+      </div>
+      <div class="tools" hidden>
+        <span id="cube-help">Drag or use arrow keys to rotate</span>
+        <button type="button" class="reset">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 11a8 8 0 1 1 2 6M4 4v7h7" />
+          </svg>
+          Reset view
+        </button>
+      </div>
+    </div>
+    <div class="info">
+      <nav class="selectors" aria-label="Choose a division">
+        {divisions.map(({ id, label, accent }) => (
+          <a href={`#${id}`} style={{ '--accent': accent }}>{label}</a>
+        ))}
+      </nav>
+      <div id="division-preview" aria-live="polite" aria-atomic="true">
+        {divisions.map(({ id, slug, name, description, accent }) => (
+          <article id={id} style={{ '--accent': accent }}>
+            <h3>{name}</h3>
+            <p>{description}</p>
+            {currentId !== id && <a class="visit" href={`/divisions/${slug}/`} aria-label={`View division – ${name}`}>
+              View division <span aria-hidden="true">→</span>
+            </a>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupCube } from '../scripts/cube';
+  setupCube(document.querySelector<HTMLElement>('#explorer')!);
+</script>
+
+<style>
+  #divisions {
+    background: radial-gradient(ellipse 45% 65% at 28% 54%, #192a49, transparent);
+  }
+  #explorer {
+    display: grid;
+    grid-template-columns: 50% 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 6%;
+    padding-block: var(--section-space);
+  }
+  h2 { grid-area: 2 / 2; }
+  .viewer {
+    grid-area: 1 / 1 / 5;
+    min-width: 0;
+    container-type: inline-size;
+    align-self: center;
+  }
+  .stage {
+    --edge: 43cqw;
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 640/520;
+    perspective: 200cqw;
+    user-select: none;
+  }
+  .guides { position: absolute; width: 100%; pointer-events: none; }
+  .cube {
+    position: relative;
+    width: var(--edge);
+    aspect-ratio: 1;
+    transform-style: preserve-3d;
+    transform: rotateX(-26deg) rotateY(var(--yaw, -32deg));
+  }
+  [data-current] { border-top: 1px solid var(--line); }
+  .location {
+    width: fit-content;
+    margin-inline: auto;
+    padding: .5rem .875rem;
+    border: 1px solid var(--location);
+    color: color-mix(in srgb, var(--location) 75%, white);
+    font: 600 .94rem var(--display);
+    text-align: center;
+  }
+  .leader {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    color: var(--location);
+    pointer-events: none;
+  }
+  .pin {
+    position: absolute;
+    z-index: 1;
+    left: 16%;
+    top: 16%;
+    width: 7%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: var(--location);
+    border: .4cqw solid var(--white);
+    box-shadow: 0 0 0 .6cqw var(--navy);
+    border-radius: 50%;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    backface-visibility: hidden;
+    background: linear-gradient(140deg, #394e72, #11203c 50%, #0e162a);
+    box-shadow: inset 0 0 0 1px #92abc8, inset 0 0 0 .8cqw #111c31, inset 0 0 0 1cqw #677f9f;
+  }
+  /* Corner fasteners and vent strips follow the orientation of each plate. */
+  .face::before {
+    content: '';
+    position: absolute;
+    inset: 4.5%;
+    --bolt: radial-gradient(circle, #f3d186 0 22%, #09122a 25% 55%, #8ca3bc 59% 65%, transparent 69%);
+    --vents: repeating-linear-gradient(90deg, #080f22 0 .5cqw, #526887 .5cqw .68cqw, transparent .68cqw 1cqw);
+    background:
+      var(--bolt) top left, var(--bolt) top right, var(--bolt) bottom left, var(--bolt) bottom right,
+      var(--vents) top center, var(--vents) bottom center;
+    background-size: 6% 6%, 6% 6%, 6% 6%, 6% 6%, 44% 4%, 44% 4%;
+    background-repeat: no-repeat;
+  }
+  .lid {
+    transform: rotateX(90deg) translateZ(calc(var(--edge) / 2));
+    background: linear-gradient(120deg, #435f89, #192c4b);
+  }
+  .lid::after {
+    content: '';
+    position: absolute;
+    inset: 11%;
+    background: linear-gradient(135deg,#122444, #2e486d);
+    border: .35cqw solid var(--gold);
+    box-shadow: 0 0 0 .6cqw #0d1b34;
+  }
+  .lid img { position: relative; z-index: 1; width: 67%; transform: rotate(-32deg); }
+  .base { transform: rotateX(-90deg) translateZ(calc(var(--edge) / 2)); }
+  .side { transform: rotateY(var(--angle)) translateZ(calc(var(--edge) / 2)); }
+  .side::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #03091a;
+    opacity: var(--shade, 0);
+  }
+  :global(html[data-fx="on"]) .side::after { transition: opacity var(--fade, 0ms) ease-out; }
+  .screen {
+    width: 78%;
+    color: color-mix(in srgb, var(--accent) 83%, white);
+    padding: 4%;
+    background:
+      linear-gradient(#91b1db13 1px, transparent 1px) center / 10% 10%,
+      linear-gradient(90deg,#91b1db13 1px, transparent 1px) center / 10% 10%,
+      radial-gradient(color-mix(in srgb, var(--accent) 16%, #0c1930), #071229 85%);
+    border: .3cqw solid var(--accent);
+    box-shadow: 0 0 0 .5cqw #071329, 0 0 0 .7cqw #7589a6;
+  }
+  .base::after {
+    content: '';
+    position: absolute;
+    inset: 15%;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #0a1221 0 6%, #384867 7% 8%);
+    border: .4cqw solid var(--gold);
+  }
+  .stage[tabindex] { cursor: grab; }
+  .stage[tabindex] .cube { touch-action: pinch-zoom; }
+  .stage[tabindex]:active { cursor: grabbing; }
+  .stage[tabindex] .side:hover .screen { border-color: white; }
+  .tools:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    gap: .5rem 1.25rem;
+    align-items: center;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .reset {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: .45rem;
+    font: 600 .9rem var(--display);
+    min-height: 44px;
+    border: none;
+    color: var(--gold);
+    background: none;
+  }
+  .reset:hover { text-decoration: underline; }
+  .info { grid-area: 3 / 2; min-width: 0; }
+  .selectors {
+    display: flex;
+    gap: 0 clamp(.7rem, 1.6vw, 1.6rem);
+    flex-wrap: wrap;
+    margin-block: clamp(1rem, 2vw, 2rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .selectors a {
+    font: 600 clamp(.875rem, 1.15vw, 1.0625rem)/1.4 var(--display);
+    color: var(--muted);
+    padding-block: .8rem;
+    border-bottom: 3px solid transparent;
+  }
+  .selectors a:hover, .selectors a[aria-current] {
+    color: var(--white);
+    border-color: var(--accent);
+  }
+  article { margin-bottom: 1.5rem; }
+  .visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 44px;
+    padding: .8rem 1.15rem;
+    margin-top: 1.4rem;
+    border-radius: .4rem;
+    background: color-mix(in srgb, var(--accent) 76%, white);
+    color: var(--navy);
+    font: 700 1rem/1.25 var(--display);
+  }
+  .visit:hover { background: var(--white); }
+  h3 {
+    margin: 0 0 1rem;
+    font: 600 clamp(1.6rem, 2.6vw, 2.5rem)/1.1 var(--display);
+    letter-spacing: -.035em;
+    text-wrap: balance;
+    color: color-mix(in srgb, var(--accent) 77%, white);
+  }
+  p { font-size: clamp(1rem, 1.4vw, 1.2rem); max-width: 44ch; }
+  .ready #division-preview { display: grid; }
+  .ready article { grid-area: 1/1; scroll-margin-top: var(--preview-offset, 0); }
+  .ready article[hidden] { display: block; visibility: hidden; }
+  @media (max-width: 62rem) {
+    .selectors { display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
+  }
+  @media (max-width: 48rem) {
+    #divisions { background: radial-gradient(ellipse 78% 38% at 50% 33%, #192a49, transparent); }
+    #explorer { display: block; max-width: 32rem; }
+    h2 { padding: 0; }
+    #explorer:not([data-current]) { padding-block: 1.25rem; }
+    .viewer { margin: .75rem auto 0; max-width: max(17rem, 39dvh); }
+    .selectors { margin-block: .625rem; }
+    .selectors a { padding-block: .625rem; min-height: 44px; }
+    .visit { margin-top: 1rem; }
+    h3 { margin-bottom: .625rem; }
+    .tools:not([hidden]) { font-size: .84rem; justify-content: space-between; }
+    article { margin-bottom: .5rem; }
+  }
+  @media (max-height: 30rem) {
+    .viewer {
+      width: 100%;
+      max-width: max(13rem, (100dvh - var(--header-height, var(--header-min))) * 1.15);
+      justify-self: center;
+    }
+    .tools:not([hidden]) { flex-wrap: wrap; justify-content: center; text-align: center; }
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DivisionDrawing from '../../components/DivisionDrawing.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import { divisions } from '../../data/divisions';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'en'));
+---
+<BaseLayout title="Projects | Ingenium Society Club" description="Explore student engineering projects across the four divisions of Ingenium Society Club.">
+  <div class:list={['container', { empty: !projects.length }]}>
+    <div>
+      <h1>Projects</h1>
+      {!projects.length && (
+        <p>No project stories have been published yet. Choose a division to explore its diagrams and example builds.</p>
+      )}
+    </div>
+    {projects.length ? (
+      <ProjectList projects={projects} />
+    ) : (
+      <nav aria-label="Explore divisions">
+        {divisions.map(({ id, slug, label, accent }) => (
+          <a href={`/divisions/${slug}/`} style={{ '--accent': accent }}>
+            <span><DivisionDrawing id={id} /></span>
+            {label}
+          </a>
+        ))}
+      </nav>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .container { padding-block: var(--section-space); }
+  h1 {
+    margin: 0 0 2rem;
+    font-size: clamp(3rem, 7vw, 6.25rem);
+    line-height: 1;
+    letter-spacing: -.055em;
+  }
+  .empty {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    gap: 2rem 6%;
+    align-items: center;
+  }
+  p { font-size: clamp(1.0625rem, 1.45vw, 1.3125rem); max-width: 38ch; text-wrap: pretty; }
+  nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: relative;
+    background:
+      linear-gradient(#adc6ff0a 1px, transparent 1px) center / 32px 32px,
+      linear-gradient(90deg, #adc6ff0a 1px, transparent 1px) center / 32px 32px,
+      radial-gradient(ellipse closest-side, #182947, transparent 150%);
+  }
+  nav::before, nav::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+  nav::before { inset: 50% 0 auto; border-top: 1px dashed #546581; }
+  nav::after { inset: 0 auto 0 50%; border-left: 1px dashed #546581; }
+  a {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 1rem;
+    padding: clamp(1.25rem, 2.5vw, 2.5rem) .25rem;
+    font: 600 clamp(1rem, 1.7vw, 1.5rem)/1.25 var(--display);
+    text-align: center;
+  }
+  a:hover { color: var(--gold); }
+  span { color: var(--accent); width: clamp(5rem, 12vw, 11rem); }
+  @media (max-width: 48rem) {
+    .empty { grid-template-columns: minmax(0, 1fr); }
+    h1 { margin-bottom: 1rem; }
+    span { width: min(24vw, 9rem); }
+  }
+</style>

@@ -1,0 +1,40 @@
+<defs>
+  <clipPath id="soil">
+    <path d="M54 197H506V351L482 375H78L54 351Z"/>
+  </clipPath>
+  <linearGradient id="water" x2="0" y2="1">
+    <stop stop-color="#45dfc2" stop-opacity=".58"/><stop offset="1" stop-color="#2284b0" stop-opacity=".28"/>
+  </linearGradient>
+  <pattern id="gravel" patternUnits="userSpaceOnUse" width="52" height="35" stroke-opacity=".55">
+    <path d="M4 8q7-7 12 2t-12-2M22 21l9-6 8 10-12 3ZM40 6l4 1M8 30h3" />
+  </pattern>
+</defs>
+<circle cx="280" cy="220" r="206" stroke-dasharray="2 6" opacity=".55" />
+<circle cx="280" cy="220" r="186" stroke-opacity=".3" />
+<circle cx="360" cy="105" r="32" stroke="#f1d58c" fill="#f1d58c" fill-opacity=".16"/>
+<path d="M32 197 167 83 225 131 291 98 361 155 416 117 528 197" stroke-opacity=".55" />
+<path d="M55 197Q106 150 182 174T357 170Q456 127 505 197" fill="#18483f"/>
+{[[112,197,.55],[174,197,.8],[241,197,1.23],[331,197,.7],[429,197,.84],[462,197,.48]].map(([x,y,scale])=>(
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <path d="M0-123-36-66H-21L-44-34H-27L-54-10H54L27-34H44L21-66H36Z" fill="#0d3939" />
+    <path d="M0 0V-94M0-26 26-44M0-56-14-70M0-18-30-34M0-76 10-83" />
+  </g>
+))}
+<g clip-path="url(#soil)">
+  <rect x="54" y="197" width="452" height="178" fill="#112638" stroke="none"/>
+  <path d="M54 197H506V247Q460 232 314 264T54 240Z" fill="#27443e"/>
+  <path d="M54 297Q171 347 312 307T506 300V376H54Z" fill="url(#gravel)" />
+  {[112,174,241,331,429,462].map((x,i)=>(
+    <path transform={`translate(${x} 197) scale(${i===2 ? 1.15 : .62})`} d="M0 0-3 22 8 42 1 55M-3 22-24 25-33 39M8 42 19 44 29 52M-3 17 21 24 28 38" stroke-opacity=".8" />
+  ))}
+  <g class="water">
+    <rect x="50" y="375" width="460" height="183" fill="url(#water)" stroke="none"/>
+    <path d="M54 375H506" stroke="#a6ffef" stroke-width="3"/>
+    <path d="M54 387H506M54 400H506" stroke-dasharray="40 15 5 15" opacity=".65"/>
+  </g>
+</g>
+<path d="M25 197H535M54 197V351L78 375H482L506 351V197" stroke-width="2.5"/>
+{Array.from({length:11},(_,i)=><path d={`M518 ${197+i*17.8}h${i%5 ? 8 : 16}`} />)}
+<style>
+  .water { transform: translateY(calc(var(--reading) * -1.78px)); }
+</style>

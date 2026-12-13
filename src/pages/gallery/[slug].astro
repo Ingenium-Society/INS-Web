@@ -1,0 +1,74 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import StorySections from '../../components/StorySections.astro';
+import { getEvents, formatEventDate } from '../../data/events';
+
+export async function getStaticPaths() {
+  const projects = new Map((await getCollection('projects')).map(entry => [entry.id, entry.data.title]));
+  return (await getEvents()).map(({ id, data }) => {
+    const related = (data.relatedProjects ?? []).map(slug => {
+      const title = projects.get(slug);
+      if (!title) throw new Error(`Event ${id} references unknown project ${slug}`);
+      return { slug, title };
+    });
+    return { params: { slug: id }, props: { album: data, related } };
+  });
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { album, related } = Astro.props;
+const date = formatEventDate(album.date);
+---
+<BaseLayout title={`${album.title} | INSOC Gallery`} description={`${album.title}, ${date}. An Ingenium Society Club album.`}>
+  <article class="container">
+    <a class="back" href="/gallery/"><span aria-hidden="true">←</span> All albums</a>
+    <h1>{album.title}</h1>
+    <time datetime={album.date}>{date}</time>
+    <StorySections sections={album.sections} album />
+    {album.sections.some(section => section.type === 'image') && <Lightbox />}
+    {related.length > 0 && (
+      <nav aria-labelledby="related">
+        <h2 id="related">Related projects</h2>
+        <ul>
+          {related.map(({ slug, title }) => <li><a href={`/projects/${slug}/`}>{title} <span aria-hidden="true">→</span></a></li>)}
+        </ul>
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  article { padding-top: clamp(1.25rem, 4vw, 4rem); }
+  a {
+    display: inline-flex;
+    gap: .75rem;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gold);
+    font: 600 1.125rem var(--display);
+  }
+  a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  h1 {
+    margin: 1rem 0;
+    font-size: clamp(2.5rem, 6vw, 5.75rem);
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+  time { font-size: 1.125rem; color: var(--muted); }
+  nav {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+    gap: 1rem 5%;
+    border-top: 1px solid var(--line);
+    padding-block: var(--section-space);
+  }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li + li { border-top: 1px solid var(--line); }
+  li a { width: 100%; padding-block: .75rem; justify-content: space-between; }
+  @media (max-width: 48rem) {
+    nav { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

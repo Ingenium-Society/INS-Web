@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { divisions } from '../data/divisions';
+
+interface Props {
+  ids: CollectionEntry<'projects'>['data']['divisions'];
+  fullNames?: boolean;
+}
+const { ids, fullNames } = Astro.props;
+const participants = ids.map(id => divisions.find(division => division.id === id)!);
+---
+<ul aria-label="Participating divisions">
+  {participants.map(({ slug, accent, label, name }) => (
+    <li><a href={`/divisions/${slug}/`} style={{ '--accent': accent }}>{fullNames ? name : label}</a></li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: color-mix(in srgb, var(--accent) 74%, white);
+    font: 600 1rem/1.4 var(--display);
+  }
+  a:hover { text-decoration: underline; }
+</style>

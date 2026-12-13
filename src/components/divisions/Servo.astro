@@ -1,0 +1,44 @@
+<defs>
+  <linearGradient id="plate" x2=".6" y2="1">
+    <stop stop-color="#446552"/><stop offset=".55" stop-color="#1c382f"/><stop offset="1" stop-color="#0c1d29"/>
+  </linearGradient>
+  <linearGradient id="arm">
+    <stop stop-color="#314939"/><stop offset=".3" stop-color="#b8e4a0"/><stop offset="1" stop-color="#537a4b"/>
+  </linearGradient>
+</defs>
+<g transform="translate(280 248)">
+  {[-1,1].map(side => (
+    <g transform={`scale(${side} 1)`} opacity=".68">
+      <path d="M138-46H200L252-98V-155M135-31H209L263-85M140 0H243M140 20H228L267 59M140 36H213L245 68V106M140 50H195L214 69V146"/>
+      {[[252,-160],[266,-89],[248,0],[270,63],[245,111],[214,151]].map(([x,y])=><circle cx={x} cy={y} r="5" />)}
+      <path d="M169 1V-104L99-174H56M160 44V141H122" stroke-dasharray="2 6" />
+    </g>
+  ))}
+  <path d="M-145-77-123-99H123L145-77V140L122 163H-122L-145 140Z" fill="url(#plate)" />
+  <rect x="-127" y="-80" width="254" height="226" rx="13" stroke-opacity=".5"/>
+  {[-112,112].map(x=>[-65,129].map(y=>(
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="9" fill="#091423"/><path d="M-4-4 4 4M-4 4 4-4"/>
+    </g>
+  )))}
+  <path d="M-74 122H74" stroke-width="19" stroke="#0d1b24" stroke-dasharray="2 7"/>
+  <path d="M-204 0A204 204 0 0 1 204 0" stroke-dasharray="2 5"/>
+  {Array.from({length:37},(_,i)=>(
+    <path transform={`rotate(${i * 5 - 90})`} d={i % 3 ? 'M0-194v7' : 'M0-194v18'}
+      stroke-width={i % 3 ? 1.2 : 3} opacity={i % 3 ? .6 : 1}/>
+  ))}
+  <circle r="89" fill="#122231" stroke-width="4"/>
+  <g class="rotor">
+    <circle r="74" stroke-width="11" stroke-dasharray="7 9" />
+    <circle r="69" fill="url(#plate)" stroke-width="3"/>
+    {Array.from({length:8}, (_,i)=><circle cy="-52" r="9" transform={`rotate(${i * 45})`} fill="#0b1c28"/>)}
+    <path d="M-32 0-17-149A17 17 0 0 1 17-149L32 0A32 32 0 0 1-32 0Z" fill="url(#arm)" stroke-width="3" />
+    {[-145,-123,-101,-79,-57].map(y=><circle cy={y} r="6" fill="#0e192a" stroke="#213b34"/>)}
+    <circle r="22" fill="#1b3128"/><path d="M-8 0H8M0-8V8" stroke-width="4" />
+    <path d="M0-169V-205" stroke-width="3" stroke="white"/>
+  </g>
+</g>
+
+<style>
+  .rotor { transform: rotate(calc((var(--reading) - 90) * 1deg)); }
+</style>

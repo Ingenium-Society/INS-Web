@@ -1,0 +1,86 @@
+---
+interface Props { index: number }
+const { index } = Astro.props;
+const colors = [
+  ['#122550', '#c97468', '#fbd78a'],
+  ['#040b23', '#253570', '#9378a3'],
+  ['#153c61', '#27a59f', '#ffe693'],
+  ['#101736', '#394374', '#ca8a5d'],
+  ['#233757', '#ca8571', '#f4ca7b'],
+][index];
+const sky = 'sky-' + index;
+---
+<svg viewBox="0 0 480 360" aria-hidden="true" fill="none">
+  <defs>
+    <linearGradient id={sky} x2=".15" y2=".85">
+      {colors.map((color, i) => <stop offset={i / 2} stop-color={color} />)}
+    </linearGradient>
+  </defs>
+  <path fill={`url(#${sky})`} d="M0 0H480V360H0z" />
+  {Array.from({length: 66}, (_, i) => (
+    <circle cx={(i * 379) % 480} cy={(i * i * 233) % 173} r={i % 3 === 1 ? 1.4 : .6} fill="#fff7dc" opacity=".8" />
+  ))}
+  {index === 0 && (
+    <>
+      <circle cx="289" cy="146" r="70" fill="#ffe6a4" />
+      <path d="M0 193L67 139L137 189L212 166L310 220L456 134L480 166V360H0Z" fill="#716186" />
+      <path d="M0 225L67 183L93 190L177 80L266 188L298 170L360 214L417 174L480 192V360H0Z" fill="#344268" />
+      <path d="M70 217L177 80L150 138L118 153L128 159Z" fill="#445685" />
+      <path d="M177 80L163 119L179 112L208 135L199 136L232 170L220 132Z" fill="#ffe7c1" />
+      <path d="M281 189L298 170L327 191L301 181L304 190Z" fill="#f5b091" />
+      <path d="M0 250H480V360H0z" fill="#466b8e" />
+      <path d="M0 224L40 198L120 229L244 250H0M480 161L404 203L300 250H480" fill="#152849" />
+      {Array.from({length: 16}, (_, i) =>
+        <path d={`M${253 + i % 4 * 14} ${253 + i * 6}h${61 - i * 2}`} stroke="#efd1a5" stroke-width={i % 3 + 1} />)}
+      <path d="M0 237L123 306L239 360H0M480 252L307 360H480" fill="#0c1836" />
+    </>
+  )}
+  {index === 1 && (
+    <g transform="rotate(-21 240 180)">
+      <ellipse cx="240" cy="180" rx="254" ry="48" stroke="#75cbd8" stroke-width="9" />
+      <circle cx="240" cy="180" r="116" fill="#75cbd8" />
+      <circle cx="224" cy="187" r="112" fill="#1c365a" />
+      <path d="M134 132Q213 150 335 122M130 151Q227 167 340 144M145 238Q247 261 341 232"
+        stroke="#375578" stroke-width="10" />
+      {[221,233,243,255,271].map((r,i) => (
+        <path d={`M${240-r} 180a${r} 48 0 0 0 ${2*r} 0`} stroke="#ffc474" stroke-width={i===2?13:2} />))}
+      <circle cx="435" cy="110" r="16" fill="#e2b681" />
+      <circle cx="36" cy="245" r="7" fill="#fbf4cd" />
+    </g>
+  )}
+  {index === 2 && (
+    <>
+      <circle cx="207" cy="208" r="92" fill="#ffeeab" />
+      <path d="M0 224H480V360H0Z" fill="#13506d" />
+      {Array.from({length: 7},(_,i) => (
+        <path d={`M0 ${226+i*22}q60 ${-14-i*4} 120 -5t120 -4t120 4t120 0v140H0Z`}
+          fill={i%2 ? '#103758' : '#186471'} stroke="#8fded1" stroke-width="2" />))}
+      <path d="M319 74q20 5 25 17q11-16 30-16M265 100q10 3 16 10q8-10 19-10" stroke="#132338" stroke-width="4" />
+      <path d="M0 225L48 213L112 224M480 192L379 222L480 230" fill="#13314c" />
+    </>
+  )}
+  {index === 3 && (
+    <>
+      {Array.from({length: 32}, (_,i) => (
+        <circle cx="240" cy="166" r={108 + i * 2.4} stroke="#ffbd59" stroke-width="5" opacity={.26 / (1+i*.27)} />))}
+      <circle cx="240" cy="166" r="106" fill="#080f25" stroke="#ffe392" stroke-width="4" />
+      <path d="M332 55L328 102L360 119L323 116L299 154L310 113L288 91L315 98Z" fill="#fff5c8" />
+      <path d="M0 299L119 281L274 319L417 273L480 255V360H0Z" fill="#15203c" />
+      <path d="M0 247L122 306L273 347L480 291V360H0Z" fill="#081127" />
+    </>
+  )}
+  {index === 4 && (
+    <>
+      <circle cx="360" cy="110" r="38" fill="#ffedc1" />
+      <path d="M0 213Q79 158 203 197T480 171V360H0" fill="#cd8053" />
+      <path d="M0 168C133 159 184 271 365 223L480 201V360H0" fill="#f2b566" />
+      <path d="M480 195Q172 287 0 211V360H480Z" fill="#a4584a" />
+      <path d="M0 287Q138 235 282 282T480 270V360H0Z" fill="#653956" />
+      <path d="M0 350Q241 366 480 245V360H0Z" fill="#192842" />
+      <path d="M122 87L188 110L204 97L186 117L151 108L126 119L145 104Z" fill="#0a1632" />
+    </>
+  )}
+</svg>
+<style>
+  svg { width: 100%; display: block; }
+</style>

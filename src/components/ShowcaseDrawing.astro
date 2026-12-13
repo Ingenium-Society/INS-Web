@@ -1,0 +1,30 @@
+<svg aria-hidden="true" viewBox="0 0 520 300" fill="none" stroke="#8da5cb" stroke-width="1.5"
+  stroke-linejoin="round" stroke-linecap="round">
+  <g opacity=".18">
+    {Array.from({length: 19}, (_, i) => <path d={`M${44 + 24 * i} 18v264`} />)}
+    {Array.from({length: 12}, (_, i) => <path d={`M44 ${18 + 24 * i}h432`} />)}
+  </g>
+  <path d="M34 18h20m-10-10v20M466 18h20m-10-10v20M34 282h20m-10-10v20M466 282h20m-10-10v20" />
+  <g transform="rotate(-12 206 144)">
+    <rect x="80" y="52" width="240" height="178" fill="#142849" />
+    <rect x="95" y="67" width="210" height="130" fill="#0e1930" />
+    <circle cx="180" cy="132" r="48" />
+    {[0,60,120,180,240,300].map(angle => (
+      <path transform={`rotate(${angle} 180 132)`} d="M180 84L159 132L169 150" stroke="var(--gold)" />
+    ))}
+  </g>
+  <g transform="rotate(9 326 160)">
+    <rect x="195" y="64" width="248" height="190" fill="#1c3454" stroke="var(--gold)" />
+    <rect x="210" y="79" width="218" height="140" fill="#101e36" />
+    <circle cx="364" cy="129" r="25" fill="#635335" stroke="var(--gold)" />
+    <path d="M210 199l80-82 64 64 32-28 42 37v29H210Z" fill="#214566" />
+    <path d="M266 142l13 2 11-8 17 12 6-8M233 207l31-32M307 219l47-38" />
+    <path d="M210 207l51-21 51 8 53-9 63 18v16H210Z" fill="#173f46" stroke="#65cab0" />
+    <path d="M225 237h44m10 0h12" stroke="var(--gold)" stroke-width="3" />
+  </g>
+  <path d="M42 92V58h34M442 242h34v-34" stroke="var(--gold)" stroke-width="3" />
+</svg>
+
+<style>
+  svg { display: block; width: 100%; }
+</style>

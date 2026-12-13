@@ -1,0 +1,76 @@
+---
+import type { divisions } from '../data/divisions';
+
+interface Props {
+  id: (typeof divisions)[number]['id'];
+}
+const { id } = Astro.props;
+---
+<svg viewBox="-80 -80 160 160" fill="none" stroke="currentColor" stroke-width="2"
+  stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  {id === 'aerospace' && (
+    <g transform="rotate(32)">
+      <path d="M0-78V78M-74 0H74M-52-45V50M52-45V50" stroke-dasharray="3 5" stroke-width="1" opacity=".55" />
+      <g class="aircraft">
+        {[-1,1].map(side => (
+          <g transform={`scale(${side} 1)`}>
+            <path d="M6-22 61 9V18L6 4M4 38 24 54V60L3 55" fill="#452f30" />
+            <path d="M7-16 55 10M7-2 60 14M27-10V6M8 46 17 54" stroke-width="1.1" />
+            <path d="M22-11V-18Q26-23 30-18V-7L22-11Z" fill="currentColor" />
+            <path d="M0-67Q7-59 7-38V9L3 54 0 64" fill="#402831" />
+          </g>
+        ))}
+        <path d="M-4-40Q0-46 4-40L3-34H-3Z" fill="currentColor" />
+        <path d="M0 41V64M-6-25H6M-6 7H6M-4 24H4" stroke-width="1.2" />
+      </g>
+    </g>
+  )}
+  {id === 'mechatronics' && (
+    <>
+      {[0,90,180,270].map(angle => (
+        <g transform={`rotate(${angle})`}>
+          <path d="M-23-29V-44L-40-61H-54M-12-29V-55L-23-66M0-29V-64M12-29V-48L29-65M23-29V-44L42-63" opacity=".48" />
+          <path class="trace" d="M-23-29V-44L-40-61H-54M-12-29V-55L-23-66M0-29V-64M12-29V-48L29-65M23-29V-44L42-63" />
+          <circle cx="-57" cy="-61" r="3"/><circle cy="-67" r="3"/><circle cx="31" cy="-67" r="3"/>
+          <path d="M-23-30H24" stroke-width="7" stroke-dasharray="1 10.5" />
+        </g>
+      ))}
+      <rect x="-28" y="-28" width="56" height="56" rx="5" fill="#1b3731" />
+      <rect x="-19" y="-19" width="38" height="38" rx="2" />
+      <path d="M4-13-8 2H0L-4 14 9-2H1Z" fill="currentColor" />
+    </>
+  )}
+  {id === 'software' && (
+    <>
+      <path d="M0-69V70M-62-23V36M62-23V36" stroke-dasharray="3 5" stroke-width="1" />
+      {[28,0,-28].map(offset => (
+        <g class="layer" style={{ '--offset': offset }}>
+          <path d="M0-32 62 0 0 32-62 0Z" fill="#123255" fill-opacity=".87" />
+          <path d="M-31-16 31 16M-31 16 31-16" stroke-width="1" opacity=".7" />
+          <path d="M-38 0-19-10 0 0 19-10 38 0 19 10 0 0-19 10Z" />
+          {[-38,0,38].map(x => <circle cx={x} r="4" fill="currentColor" />)}
+        </g>
+      ))}
+    </>
+  )}
+  {id === 'biotech' && (
+    <>
+      <g class="globe">
+        <circle r="59" />
+        <ellipse rx="31" ry="59" />
+        <ellipse rx="59" ry="24" />
+        <path d="M-59 0H59M0-59V59M-44-39Q0-20 44-39M-44 39Q0 20 44 39" stroke-width="1.25" />
+      </g>
+      <path d="M4 44Q-1 15 29 9L66-1Q67 56 32 58Q13 58 4 44Z" fill="#0e3838" stroke="#0a1c2e" stroke-width="9" />
+      <path d="M4 44Q-1 15 29 9L66-1Q67 56 32 58Q13 58 4 44Z M-8 67Q21 30 52 15 M20 36 21 23M30 29 46 31" />
+    </>
+  )}
+</svg>
+
+<style>
+  svg { display: block; width: 100%; }
+  .aircraft { transform: translateY(calc(var(--travel, 0) * 22px)); }
+  .trace { stroke-dasharray: 45; stroke-dashoffset: calc(var(--travel, 0) * 45); }
+  .layer { transform: translateY(calc(var(--offset) * (1 - var(--travel, 0)) * 1px)); }
+  .globe { transform: rotate(calc(-20deg - var(--travel, 0) * 60deg)); }
+</style>

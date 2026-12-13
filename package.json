@@ -1,0 +1,27 @@
+{
+  "name": "ins-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check:links": "node scripts/check-links.mjs",
+    "check:site": "pnpm build && pnpm check:links",
+    "preview": "astro preview",
+    "check:browser": "node scripts/check-browser.mjs",
+    "check:projects": "node scripts/check-projects.mjs",
+    "check:gallery": "node scripts/check-gallery.mjs"
+  },
+  "dependencies": {
+    "animejs": "5.0.1",
+    "astro": "7.5.1"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2",
+    "ultrahtml": "1.7.0"
+  }
+}

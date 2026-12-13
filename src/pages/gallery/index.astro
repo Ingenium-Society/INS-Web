@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShowcaseDrawing from '../../components/ShowcaseDrawing.astro';
+import { getEvents, formatEventDate } from '../../data/events';
+
+const events = await getEvents();
+---
+<BaseLayout title="Gallery | Ingenium Society Club" description="Photos and video from Ingenium Society Club events.">
+  <div class:list={['container', { empty: !events.length }]}>
+    <div class="intro">
+      <h1>Gallery</h1>
+      {!events.length && (
+        <p>No event albums have been published yet. Explore the engineering behind each division on the homepage.</p>
+      )}
+      <a class="back" href="/#gallery"><span aria-hidden="true">←</span> Back to home</a>
+    </div>
+    {events.length ? (
+      <ol>
+        {events.map(({ id, data }, index) => (
+          <li>
+            <a class="cover" href={`/gallery/${id}/`}>
+              <img src={data.cover.src} alt={data.cover.alt} loading={index < 2 ? 'eager' : 'lazy'} />
+              <time datetime={data.date}>{formatEventDate(data.date)}</time>
+              <h2>{data.title}<span aria-hidden="true">↗</span></h2>
+            </a>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="drawing"><ShowcaseDrawing /></div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .container { padding-block: var(--section-space); }
+  .intro {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: clamp(3rem, 7vw, 6.25rem); line-height: 1; letter-spacing: -.055em; }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: .875rem;
+    min-height: 44px;
+    color: var(--gold);
+    font: 600 1.0625rem var(--display);
+  }
+  .back:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .empty {
+    display: grid;
+    grid-template-columns: 44% 50%;
+    gap: 2rem 6%;
+    align-items: center;
+    min-block-size: calc(100svh - var(--header-height, var(--header-min)) - 6rem);
+  }
+  .empty .intro { flex-direction: column; }
+  p { max-width: 40ch; font-size: clamp(1.0625rem, 1.45vw, 1.3125rem); text-wrap: pretty; }
+  .drawing { background: radial-gradient(ellipse closest-side, #1a2c50, transparent 135%); }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem clamp(1rem, 2.5vw, 2.5rem);
+    margin: clamp(2rem, 4vw, 4rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cover { display: block; }
+  img { width: 100%; aspect-ratio: 3/2; object-fit: cover; background: var(--panel); }
+  time { display: block; margin-block: 1rem .4rem; color: var(--gold); }
+  h2 {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.5rem);
+    text-wrap: balance;
+  }
+  h2 span { color: var(--gold); }
+  .cover:is(:hover, :focus-visible) h2 { color: var(--gold); }
+  .cover:is(:hover, :focus-visible) img { outline: 2px solid var(--gold); outline-offset: -2px; }
+  @media (min-width: 48rem) {
+    /* With an odd count, lead with the newest album across both columns. */
+    li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+    li:first-child:nth-last-child(odd) img { aspect-ratio: 2/1; max-height: 60svh; }
+  }
+  @media (max-width: 48rem) {
+    .empty, ol { grid-template-columns: minmax(0, 1fr); align-content: center; }
+    .drawing { width: min(100%, 28rem); justify-self: center; }
+  }
+</style>

@@ -1,0 +1,80 @@
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --navy: #090e20;
+  --panel: #10182e;
+  --line: #29334b;
+  --gold: #e2c677;
+  --white: #f5f6fc;
+  --muted: #bcc5da;
+  --display: 'Space Grotesk', Arial, sans-serif;
+  --gutter: clamp(1.25rem, 6vw, 6rem);
+  --section-space: clamp(2.75rem, 5vw, 5rem);
+  --header-min: clamp(4.5rem, 6.6vw, 6.25rem);
+  scroll-padding-top: var(--header-height, var(--header-min));
+}
+
+@media (max-width: 38rem) {
+  :root { --header-min: 6.25rem; }
+}
+
+/* Keep a single document scroller so tall chapters and the footer remain reachable. */
+html.home { scroll-snap-type: y proximity; }
+.home main > section {
+  min-block-size: calc(100dvh - var(--header-height, var(--header-min)));
+  scroll-snap-align: start;
+  align-content: center;
+}
+.home footer { scroll-snap-align: end; }
+
+/* At high text zoom the menu can occupy most of a short viewport. */
+@media (max-height: 15rem) {
+  :root { scroll-padding-top: 0; }
+  html.home { scroll-snap-type: none; }
+  .home main > section { min-block-size: 100dvh; }
+}
+
+/* Explicitly end running transitions, including those on pseudo-elements. */
+html[data-fx="off"] *,
+html[data-fx="off"] *::before,
+html[data-fx="off"] *::after {
+  transition-property: none !important;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--white);
+  font: 1rem/1.6 'IBM Plex Sans', Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, p { margin: 0; }
+h1, h2 {
+  font-family: var(--display);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+h2 { font-size: clamp(2rem, 3vw, 3rem); }
+p { color: var(--muted); }
+a { color: inherit; text-decoration: none; }
+button, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; }
+img, video { display: block; max-width: 100%; height: auto; }
+.container {
+  width: min(80rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}

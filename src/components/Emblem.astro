@@ -1,0 +1,109 @@
+---
+// Corners of the interlocking strips in the club's original 1240 × 1116 mark.
+const strips = [
+  [[207,635],[461,333],[527,409],[337,635]],
+  [[593,90],[692,221],[692,310],[593,310]],
+  [[915,241],[1013,241],[1013,459],[915,329]],
+  [[593,486],[662,407],[662,565]],
+  [[671,702],[753,794],[708,854],[671,854]],
+  [[295,142],[435,142],[593,332],[527,409]],
+  [[593,90],[690,31],[1013,459],[916,519]],
+  [[494,505],[613,360],[754,360],[846,486],[759,486],[699,407],[662,407],
+    [593,486],[846,774],[754,900],[615,900],[503,770],[604,771],[674,854],[708,854],[753,794]],
+];
+const pieces = strips.map((points, index) => ({
+  metal: index < 5 ? 'silver' : 'gold',
+  vertices: points.map(point => point.join(',')).join(' '),
+  edges: points.map(([x, y], i) => {
+    const [endX, endY] = points[(i + 1) % points.length];
+    const angle = Math.atan2(endY - y, endX - x);
+    return {
+      left: (x - 160) / 9 + '%',
+      top: (y - 15) / 9 + '%',
+      width: Math.hypot(endX - x, endY - y) / 9 + '%',
+      transform: `rotateZ(${angle}rad) rotateX(-90deg)`,
+      '--light': .75 + .28 * Math.cos(angle + .8),
+    };
+  }),
+}));
+---
+<div class="emblem" aria-hidden="true">
+  <div class="mark">
+    {pieces.map(({ metal, edges }) => edges.map(style => <i class={metal} style={style} />))}
+    <svg viewBox="160 15 900 900" stroke-linejoin="round">
+      <defs>
+        <linearGradient id="gold" x1=".05" y1="0" x2=".88" y2="1">
+          <stop stop-color="#fff1bd" />
+          <stop offset=".29" stop-color="#e2bd66" />
+          <stop offset=".53" stop-color="#ffe9a7" />
+          <stop offset=".82" stop-color="#ce9e40" />
+          <stop offset="1" stop-color="#f5d785" />
+        </linearGradient>
+        <linearGradient id="silver" x2=".6" y2="1">
+          <stop stop-color="#8397bb" />
+          <stop offset=".38" stop-color="#edf4ff" />
+          <stop offset=".76" stop-color="#adbcda" />
+          <stop offset="1" stop-color="white" />
+        </linearGradient>
+      </defs>
+      {pieces.map(({metal, vertices}) => (
+        <polygon points={vertices} fill={`url(#${metal})`} stroke={metal === 'gold' ? '#ffedb4' : '#f5f8ff'} stroke-width="3" />
+      ))}
+    </svg>
+  </div>
+</div>
+
+<script>
+  const emblem = document.querySelector<HTMLElement>('.emblem')!;
+  // Keep the silhouette legible, including at the corners of the pointer area.
+  emblem.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || document.documentElement.dataset.fx !== 'on') return;
+    const box = emblem.getBoundingClientRect();
+    emblem.style.setProperty('--pitch', (0.5 - (event.clientY - box.top) / box.height) * 28 + 'deg');
+    emblem.style.setProperty('--yaw', ((event.clientX - box.left) / box.width - 0.5) * 38 + 'deg');
+  });
+  function reset() {
+    emblem.style.removeProperty('--pitch');
+    emblem.style.removeProperty('--yaw');
+  }
+  emblem.addEventListener('pointerleave', reset);
+  document.addEventListener('fxchange', reset);
+</script>
+
+<style>
+  .emblem {
+    width: 100%;
+    aspect-ratio: 1.11;
+    position: relative;
+    display: grid;
+    place-items: center;
+    perspective: 85rem;
+  }
+  .emblem::after {
+    content: '';
+    position: absolute;
+    inset: 85% 15% 1%;
+    background: radial-gradient(ellipse, #030614b0, transparent 68%);
+  }
+  .mark {
+    position: relative;
+    width: 67%;
+    aspect-ratio: 1;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(10deg + var(--pitch, 0deg))) rotateY(calc(-21deg + var(--yaw, 0deg)));
+  }
+  :global(html[data-fx="on"]) .mark { transition: transform .45s cubic-bezier(.2,.7,.25,1); }
+  .mark > * { position: absolute; }
+  svg { inset: 0; width: 100%; transform: translateZ(.2px); }
+  i {
+    height: 8.5%;
+    transform-origin: top left;
+    background: linear-gradient(#ffeab0, #af7930 9%, #745021 85%, #d9a759);
+    filter: brightness(var(--light));
+  }
+  .silver { background: linear-gradient(#b8c6da, #6d82a7 12%, #314460 90%, #8196b9); }
+  @media (max-width: 48rem) {
+    .emblem { max-width: clamp(12rem, 39dvh, 25rem); justify-self: center; margin-block: .75rem; }
+    .mark { width: 72%; }
+  }
+</style>

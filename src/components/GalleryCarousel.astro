@@ -1,0 +1,253 @@
+---
+import { getEvents, formatEventDate } from '../data/events';
+import GalleryFrame from './GalleryFrame.astro';
+
+const albums = (await getEvents()).slice(0, 5);
+const drawings = ['Mountain lake', 'Ringed planet', 'Ocean sunrise', 'Solar eclipse', 'Desert flight'];
+const populated = albums.length > 0;
+const frames = populated ? albums.map(({ data }) => ({
+  title: data.title,
+  album: data,
+})) : drawings.map(title => ({ title, album: undefined }));
+const Frame = populated ? 'a' : 'button';
+---
+<section id="gallery" aria-labelledby="gallery-heading">
+  <div class="container heading">
+    <div>
+      <h2 id="gallery-heading">Gallery</h2>
+      {!populated && <p>No albums yet. Browse the illustrations until event photos are available.</p>}
+    </div>
+    <a href="/gallery/">View full gallery <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="ring">
+    {frames.map(({ title, album }, i) => (
+      <Frame class="frame" type={album ? undefined : 'button'} disabled={!album} aria-label={album ? title : title + ' illustration'}
+        href={album && `/gallery/${album.slug}/`} draggable="false">
+        <span class="picture">
+          {album ? (
+            <img src={album.cover.src} alt={album.cover.alt} loading="lazy" draggable="false" />
+          ) : <GalleryFrame index={i} />}
+        </span>
+        <span class="caption">
+          <strong>{title}</strong>
+          {album ? (
+            <span><time datetime={album.date}>{formatEventDate(album.date)}</time> · Open album →</span>
+          ) : <span>Illustration</span>}
+        </span>
+      </Frame>
+    ))}
+  </div>
+  {frames.length > 1 && (
+    <div class="controls" hidden>
+      <button class="previous" type="button" aria-label="Previous frame">←</button>
+      <span class="counter" role="status" aria-atomic="true"></span>
+      <button class="next" type="button" aria-label="Next frame">→</button>
+    </div>
+  )}
+</section>
+
+<script>
+  import { swipe } from '../scripts/swipe';
+
+  const gallery = document.querySelector<HTMLElement>('#gallery')!;
+  const ring = gallery.querySelector<HTMLElement>('.ring')!;
+  const frames = [...ring.querySelectorAll<HTMLElement>('.frame')];
+  const controls = gallery.querySelector<HTMLElement>('.controls');
+  const counter = gallery.querySelector<HTMLElement>('.counter');
+  const count = frames.length;
+  let active = 0;
+
+  function show(index: number) {
+    active = (index + count) % count;
+    const focused = ring.contains(document.activeElement);
+    frames[active].removeAttribute('aria-hidden');
+    frames.forEach((frame, i) => {
+      const offset = i - active;
+      const slot = offset > count / 2 ? offset - count : offset < -count / 2 ? offset + count : offset;
+      const previous = Number(frame.style.getPropertyValue('--slot'));
+      // A frame crossing the back of the ring mustn't sweep across its front.
+      frame.toggleAttribute('data-wrap', count > 2 && Math.abs(slot - previous) > count / 2);
+      frame.style.setProperty('--slot', String(slot));
+      frame.style.setProperty('--depth', String(Math.abs(slot)));
+      frame.removeAttribute('disabled');
+      frame.tabIndex = i === active ? 0 : -1;
+      if (i === active) frame.setAttribute('aria-current', 'true');
+      else frame.removeAttribute('aria-current');
+    });
+    // Transfer keyboard focus before hiding the outgoing frame from assistive technology.
+    if (focused) frames[active].focus({ preventScroll: true });
+    frames.forEach((frame, i) => {
+      if (i !== active) frame.setAttribute('aria-hidden', 'true');
+    });
+    if (counter) {
+      counter.textContent = `${active + 1} / ${count}`;
+      counter.setAttribute('aria-label', `${counter.textContent} · ${frames[active].querySelector('strong')!.textContent}`);
+    }
+  }
+
+  function move(step: number) {
+    show(active + step);
+  }
+
+  const savedAlbum = history.state?.galleryAlbum;
+  const restored = frames.findIndex(frame => frame.getAttribute('href') === savedAlbum);
+  show(Math.max(0, restored));
+  gallery.classList.add('ready');
+  if (controls) {
+    controls.hidden = false;
+    controls.querySelector('.previous')!.addEventListener('click', () => move(-1));
+    controls.querySelector('.next')!.addEventListener('click', () => move(1));
+    gallery.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!ring.contains(event.target as Node) && !controls.contains(event.target as Node)) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      move(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    frames.forEach((frame, i) => {
+      // Side frames remain pointer targets without taking focus before selection.
+      frame.addEventListener('mousedown', event => {
+        if (active !== i) event.preventDefault();
+      });
+      frame.addEventListener('focus', () => {
+        if (active !== i) frames[active].focus({ preventScroll: true });
+      });
+      frame.addEventListener('click', event => {
+        if (event.metaKey || event.shiftKey || event.altKey || event.ctrlKey) return;
+        if (active === i && frame.matches('a')) {
+          history.replaceState({ ...history.state, galleryAlbum: frame.getAttribute('href') }, '');
+          return;
+        }
+        event.preventDefault();
+        move(active === i ? 1 : i - active);
+      });
+    });
+    swipe(ring, move, delta => {
+      ring.toggleAttribute('data-dragging', delta !== 0);
+      ring.style.setProperty('--drag', Math.max(-150, Math.min(delta, 150)) + 'px');
+    });
+  }
+</script>
+
+<style>
+  section { padding-block: clamp(1.5rem, 5dvh, 4rem); }
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  h2 { font-size: clamp(2.5rem, 5vw, 5rem); }
+  p { margin-top: .75rem; font-size: clamp(1rem, 1.3vw, 1.25rem); text-wrap: pretty; }
+  .heading a {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 44px;
+    color: var(--gold);
+    font: 600 1.0625rem var(--display);
+    flex-shrink: 0;
+  }
+  .heading a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .ring {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    width: min(90%, 80rem);
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+  .frame {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--white);
+    font: inherit;
+    text-align: center;
+    min-width: 0;
+    user-select: none;
+  }
+  .picture {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/3;
+    border-radius: .75rem;
+    overflow: hidden;
+    box-shadow: 0 1rem 2rem #03071780;
+    border: 1px solid #597196;
+  }
+  .picture img { width: 100%; height: 100%; object-fit: cover; }
+  .caption { display: grid; align-content: start; gap: .25rem; color: var(--muted); }
+  strong { font: 600 clamp(1.25rem, 1.8vw, 1.7rem)/1.15 var(--display); color: var(--white); text-wrap: balance; }
+  .ready .ring {
+    width: min(100%, 100rem, max(65rem, 176dvh));
+    grid-template-columns: minmax(0, 1fr);
+    touch-action: pan-y pinch-zoom;
+    overflow: clip;
+    padding: clamp(1rem, 3.5cqw, 3rem) 0 .75rem;
+    background: radial-gradient(ellipse closest-side, #23406a, transparent);
+  }
+  .ready .frame {
+    grid-area: 1 / 1;
+    pointer-events: none;
+    align-content: start;
+    z-index: calc(3 - var(--depth));
+    gap: 1.75rem;
+  }
+  .ready .caption { width: min(88%, 62ch); }
+  .ready .frame:not([aria-current]) .caption,
+  .ready .frame:not([aria-current]) .picture { visibility: hidden; }
+  .ready .picture { width: clamp(18rem, 32cqw, 55cqw); pointer-events: auto; }
+  .ready .frame[aria-current] .caption { pointer-events: auto; }
+  .frame[aria-current] .picture { border-color: var(--gold); }
+  .frame:is(:hover, :focus-visible) .picture { outline: 3px solid var(--gold); outline-offset: 4px; }
+  .frame:is(:hover, :focus-visible) strong { color: var(--gold); }
+  .ready .frame:focus-visible { outline: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-fx="on"]) .ready .ring .frame .picture {
+      visibility: visible;
+      transform: translateX(clamp(-18cqw, var(--drag, 0px), 18cqw))
+        translateX(calc(var(--slot) * (113% - var(--depth) * 19%)))
+        translateY(calc(-4% * var(--depth)))
+        perspective(85cqw) rotateY(calc(var(--slot) * 30deg))
+        scale(calc(1 - var(--depth) * .16));
+      opacity: calc(1 - var(--depth) * .22);
+    }
+    :global(html[data-fx="on"]) .ready .ring:not([data-dragging]) .frame:not([data-wrap]) .picture {
+      transition: transform .44s cubic-bezier(.18,.74,.22,1), opacity .32s;
+    }
+  }
+  .controls:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: .75rem;
+  }
+  .controls button {
+    width: 46px;
+    height: 46px;
+    border: 1px solid #667695;
+    border-radius: 50%;
+    font: 1.5rem var(--display);
+    color: var(--gold);
+    background: var(--panel);
+  }
+  .controls button:hover { border-color: var(--gold); background: #243551; }
+  .counter { font: 600 1rem var(--display); font-variant-numeric: tabular-nums; }
+  @media (min-width: 48.01rem) and (max-height: 51rem) {
+    section { padding-block: 1.25rem; }
+    .heading { margin-bottom: .5rem; }
+    .ready .ring { padding-block: 1.5rem .5rem; }
+    .ready .frame { gap: 1.25rem; }
+  }
+  @media (max-width: 48rem) {
+    .heading { flex-direction: column; align-items: start; gap: .25rem; margin-bottom: .5rem; }
+    .ready .picture { width: 60cqw; }
+    .ready .frame { gap: 1.125rem; }
+  }
+</style>

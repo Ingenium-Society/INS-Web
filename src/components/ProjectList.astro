@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectDivisions from './ProjectDivisions.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  heading?: 'h2' | 'h3';
+}
+const { projects, heading: Heading = 'h2' } = Astro.props;
+---
+{projects.map(({ id, data }) => (
+  <article>
+    <img src={data.cover.src} alt={data.cover.alt} loading="lazy" />
+    <div>
+      <Heading><a href={`/projects/${id}/`}>{data.title}</a></Heading>
+      <p>{data.summary}</p>
+      <ProjectDivisions ids={data.divisions} />
+    </div>
+  </article>
+))}
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    gap: 1.5rem 5%;
+    align-items: center;
+    padding-block: clamp(2rem, 4vw, 4rem);
+    border-top: 1px solid var(--line);
+  }
+  img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  h2, h3 {
+    margin: 0;
+    font: 700 clamp(1.7rem, 2.8vw, 2.7rem)/1.1 var(--display);
+    letter-spacing: -.04em;
+  }
+  a { color: var(--gold); }
+  a:hover { text-decoration: underline; }
+  p { margin-top: 1rem; font-size: 1.125rem; max-width: 54ch; }
+  @media (max-width: 40rem) {
+    article { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -1,0 +1,58 @@
+export const divisions = [
+  {
+    id: 'aerospace',
+    label: 'Aerospace',
+    slug: 'aerospace-mechanical',
+    name: 'Aerospace & Mechanical Engineering',
+    accent: '#e07a4a',
+    description: 'Explore how aircraft and machines move, from the shape of a wing to the forces on a moving part.',
+    introduction: 'How does a glider stay level? How can a mechanism move more smoothly? We explore flight and motion by sketching parts, building models and testing one change at a time.',
+    examples: [
+      ['Model aircraft', 'Compare gliders with different wing shapes and record how far each one travels.'],
+      ['Linkages', 'Connect a crank to a sliding part and see how the length of each arm changes its motion.'],
+      ['Lightweight structures', 'Test how much weight a folded beam can carry compared with a flat strip of the same material.'],
+    ],
+  },
+  {
+    id: 'mechatronics',
+    label: 'Mechatronics',
+    slug: 'mechatronics',
+    name: 'Mechatronics Engineering',
+    accent: '#7fb069',
+    description: 'Connect sensors, circuits and motors to build machines that respond to their surroundings.',
+    introduction: 'A sensor reads the world, a controller makes a decision and a motor moves. We bring these parts together and test how a machine responds when its surroundings change.',
+    examples: [
+      ['Sensor circuits', 'Compare readings from a light sensor in shade and direct light, then choose a threshold for switching on an indicator.'],
+      ['Motor controls', 'Map the position of a dial to the angle of a servo arm and compare the requested angle with the actual movement.'],
+      ['Mobile robots', 'Use a pair of sensors to detect a line and adjust wheel speeds to follow it around a bend.'],
+    ],
+  },
+  {
+    id: 'software',
+    label: 'Software & AI',
+    slug: 'software-ai',
+    name: 'Software & AI Engineering',
+    accent: '#4fa3d1',
+    description: 'Build web applications, write software for prototypes and use machine learning to recognize patterns in data.',
+    introduction: 'We build tools that help people use data. That can mean a web page for reading sensor measurements, code that runs on a prototype or a model that recognizes patterns.',
+    examples: [
+      ['Web applications', 'Turn a table of measurements into a dashboard where someone can compare two days of readings.'],
+      ['Device software', 'Write a program that collects sensor readings, timestamps each one and flags gaps in the record.'],
+      ['Learning models', 'Train an image classifier on a set of objects, then check where it makes mistakes on unfamiliar photos.'],
+    ],
+  },
+  {
+    id: 'biotech',
+    label: 'BioTech',
+    slug: 'biotech-environmental',
+    name: 'BioTech & Environmental Engineering',
+    accent: '#4fbf9f',
+    description: 'Study living systems and design ways to measure and improve the health of the environment.',
+    introduction: 'We investigate how water, soil and light shape living systems. A question about the environment becomes a design for observing it, collecting measurements and comparing changes over time.',
+    examples: [
+      ['Environmental monitors', 'Pair a soil moisture sensor with a simple display to track how quickly a planter dries out.'],
+      ['Water models', 'Build a transparent cross section of the ground to see how water moves through layers of sand and gravel.'],
+      ['Growth studies', 'Compare plant growth under different lighting conditions while keeping the amount of water the same.'],
+    ],
+  },
+] as const;

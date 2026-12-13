@@ -1,0 +1,14 @@
+[mcp_servers.astro-docs]
+url = "https://mcp.docs.astro.build/mcp"
+
+[mcp_servers.shadcn]
+command = "pnpm"
+args = ["dlx", "shadcn@4.24.1", "mcp"]
+startup_timeout_sec = 60
+
+[mcp_servers.shadcn.tools.get_item_examples_from_registries]
+approval_mode = "approve"
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
