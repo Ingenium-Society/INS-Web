@@ -47,23 +47,135 @@ const home = Astro.url.pathname === '/';
       });
       motion.addEventListener('change', syncFx);
 
-      // Leave links, fragment scrolling and Back to the browser.
-      const internalVisit = document.referrer && new URL(document.referrer).origin === location.origin;
-      function revealPage(event) {
-        if (root.dataset.fx !== 'on' || motion.matches) {
-          // A deliberate skip rejects the transition's ready promise.
-          event?.viewTransition?.ready.catch(() => {});
-          event?.viewTransition?.skipTransition();
-        } else if (!event?.viewTransition && internalVisit) {
+      // Keep document navigation native. Classify the destination, not the
+      // clicked component, so direct story links and browser history agree.
+      const intentKey = 'insoc-navigation-intent';
+      const nativeReveal = 'onpagereveal' in window;
+      function sameOriginURL(value) {
+        if (!value) return null;
+        try {
+          const url = new URL(value, location.href);
+          return url.origin === location.origin ? url : null;
+        } catch { return null; }
+      }
+      function documentPath(url) {
+        return url.pathname.replace(/\/+$/, '') + '/' + url.search;
+      }
+      function destinationKind(url) {
+        const path = url.pathname.replace(/\/+$/, '');
+        if (!path) return 'home';
+        if (/^\/divisions\/[^/]+$/.test(path)) return 'division';
+        if (path === '/projects') return 'archive';
+        if (/^\/projects\/[^/]+$/.test(path)) return 'story';
+        if (path === '/gallery') return 'gallery';
+        if (/^\/gallery\/[^/]+$/.test(path)) return 'album';
+        return 'fade';
+      }
+      // Referrer-free fallback for same-tab links, including the site's
+      // BackLink. The value is consumed once and never leaves this tab.
+      function consumeIntent() {
+        try {
+          const saved = sessionStorage.getItem(intentKey);
+          sessionStorage.removeItem(intentKey);
+          if (!saved) return null;
+          const intent = JSON.parse(saved);
+          const target = sameOriginURL(intent.url);
+          if (!target || Date.now() - intent.time > 15000 ||
+              documentPath(target) !== documentPath(location)) return null;
+          return intent;
+        } catch { return null; }
+      }
+      function navigationKind(intent, restored = false) {
+        const activation = window.navigation?.activation;
+        const type = activation?.navigationType;
+        const legacyType = performance.getEntriesByType('navigation')[0]?.type;
+        if (restored || type === 'traverse' || legacyType === 'back_forward' || intent?.back) return 'return';
+        if (type === 'reload' || legacyType === 'reload') return null;
+        if (sameOriginURL(activation?.from?.url) || intent || sameOriginURL(document.referrer)) {
+          return destinationKind(location);
+        }
+        return null;
+      }
+      document.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+        if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+        const back = link.classList.contains('back') && event.defaultPrevented;
+        if (event.defaultPrevented && !back) return;
+        const target = sameOriginURL(link.href);
+        if (!target || documentPath(target) === documentPath(location)) return;
+        try { sessionStorage.setItem(intentKey, JSON.stringify({ url: target.href, time: Date.now(), back })); }
+        catch {}
+      });
+      let initialIntent = consumeIntent();
+      let revealed = false;
+      let activeTransition;
+      let entryTimer;
+      function setKind(kind) {
+        if (kind) root.dataset.navMotion = kind;
+        else delete root.dataset.navMotion;
+      }
+      // Determine this before the homepage entrance's inline script runs.
+      setKind(navigationKind(initialIntent));
+      function enabled() { return root.dataset.fx === 'on' && !motion.matches; }
+      function skip(transition) {
+        if (!transition) return;
+        transition.ready.catch(() => {});
+        transition.skipTransition();
+      }
+      function endPageEntry() {
+        clearTimeout(entryTimer);
+        root.classList.remove('page-entry');
+        if (activeTransition) skip(activeTransition);
+        activeTransition = undefined;
+      }
+      function revealPage(event, restored = false) {
+        const intent = revealed ? consumeIntent() : initialIntent ?? consumeIntent();
+        const kind = navigationKind(intent, restored || revealed) ?? (event?.viewTransition ? 'fade' : null);
+        revealed = true;
+        initialIntent = null;
+        endPageEntry();
+        setKind(kind);
+        delete root.dataset.navAnimated;
+        const transition = event?.viewTransition;
+        if (!enabled() || !kind) {
+          skip(transition);
+          return;
+        }
+        if (transition) {
+          activeTransition = transition;
+          root.dataset.navAnimated = 'native';
+          transition.ready.catch(() => {});
+          transition.finished.then(() => {
+            if (activeTransition === transition) activeTransition = undefined;
+          }, () => {
+            if (activeTransition === transition) activeTransition = undefined;
+          });
+        } else {
+          root.dataset.navAnimated = 'fallback';
           root.classList.add('page-entry');
+          entryTimer = setTimeout(() => root.classList.remove('page-entry'), 650);
         }
       }
-      if ('onpagereveal' in window) window.addEventListener('pagereveal', revealPage);
+      if (nativeReveal) window.addEventListener('pagereveal', revealPage);
       else revealPage();
-      function endPageEntry() { root.classList.remove('page-entry'); }
+      window.addEventListener('pageshow', event => {
+        // Back/Forward cache restoration also deserves an arrival animation
+        // on engines without cross-document view transitions.
+        if (event.persisted && !nativeReveal) revealPage(undefined, true);
+      });
+      window.addEventListener('pageswap', event => {
+        if (!enabled()) skip(event.viewTransition);
+      });
       window.addEventListener('pagehide', endPageEntry);
-      document.addEventListener('fxchange', endPageEntry);
-      motion.addEventListener('change', endPageEntry);
+      function syncNavigationMotion() {
+        if (!enabled()) {
+          endPageEntry();
+          delete root.dataset.navAnimated;
+        }
+      }
+      document.addEventListener('fxchange', syncNavigationMotion);
+      motion.addEventListener('change', syncNavigationMotion);
     </script>
   </head>
   <body id="top">
