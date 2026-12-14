@@ -1,21 +1,24 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { divisions } from '../data/divisions';
-import DivisionDrawing from './DivisionDrawing.astro';
 
 interface Props { projects: CollectionEntry<'projects'>[] }
 const { projects } = Astro.props;
-const count = projects.length || divisions.length;
+const placeholders = [
+  { kind: 'design', label: 'Design', detail: 'Technical drawing', ink: '#8dabc5' },
+  { kind: 'build', label: 'Build', detail: 'Prototype development', ink: '#d2b575' },
+  { kind: 'testing', label: 'Testing', detail: 'Results & analysis', ink: '#81b5a0' },
+] as const;
 function excerpt(summary: string) {
   const letters = Array.from(summary);
   if (letters.length <= 165) return summary;
   const start = letters.slice(0, 165).join('');
   return start.replace(/\s+\S*$/, '') + '…';
 }
-const sheets = Array.from({ length: count }, (_, i) => ({
-  project: projects[i]?.data,
-  division: divisions[i],
-  position: i - (count - 1) / 2,
+const sheets = projects.map(({ data: project }, i) => ({
+  project,
+  ink: divisions.find(division => division.id === project.divisions[0])?.accent ?? '#d2b575',
+  position: i - (projects.length - 1) / 2,
 }));
 ---
 <section id="projects" aria-labelledby="projects-heading">
@@ -24,31 +27,53 @@ const sheets = Array.from({ length: count }, (_, i) => ({
       <h2 id="projects-heading">Projects</h2>
       <p>{projects.length
         ? 'Select a sheet to explore the design decisions and tests behind a build.'
-        : 'No project stories yet. Choose a card to explore a division and see what its members can build.'}</p>
+        : 'No project stories yet. Our archive will grow as members document their designs, prototypes and tests.'}</p>
       <a href="/projects/">See all projects <span aria-hidden="true">→</span></a>
     </div>
     <div class="archive">
-      <div class:list={['folder', { 'division-sheets': !projects.length }]}>
+      <div class="folder">
         <button type="button" aria-controls="sheets" aria-expanded="false" hidden>Open folder</button>
         <div class="spine" aria-hidden="true"></div>
         <div id="sheets">
-          {sheets.map(({ project, division, position }, i) => (
-            <a class:list={['sheet', project ? 'story' : 'division-tile']}
-              href={project ? `#sheet-${project.slug}` : `/divisions/${division.slug}/`}
-              aria-label={project && `Preview ${project.title}`}
-              style={{ '--side': position, '--lift': Math.abs(position), '--ink': division.accent }}>
-              {project ? (
-                <>
-                  <img loading="lazy" src={project.cover.src} alt={project.cover.alt} draggable="false" />
-                  <span>{String(i + 1).padStart(2, '0')}</span>
-                </>
-              ) : (
-                <>
-                  <DivisionDrawing id={division.id} network />
-                  <span>{division.label}</span>
-                </>
-              )}
+          {projects.length ? sheets.map(({ project, ink, position }, i) => (
+            <a class="sheet story" href={`#sheet-${project.slug}`}
+              aria-label={`Preview ${project.title}`}
+              style={{ '--side': position, '--lift': Math.abs(position), '--ink': ink }}>
+              <img loading="lazy" src={project.cover.src} alt={project.cover.alt} draggable="false" />
+              <span>{String(i + 1).padStart(2, '0')}</span>
             </a>
+          )) : placeholders.map(({ kind, label, detail, ink }, i) => (
+            <div class="sheet document-sheet" data-document={kind} aria-hidden="true"
+              style={{ '--side': i - 1, '--lift': Math.abs(i - 1), '--ink': ink }}>
+              <span class="document-title">{String(i + 1).padStart(2, '0')} / {label}</span>
+              <svg viewBox="0 0 96 76" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {kind === 'design' ? (
+                  <g>
+                    <path d="M12 17H84V61H12Z M12 17L84 61M84 17L12 61" stroke-dasharray="2 3" opacity=".55"/>
+                    <circle cx="48" cy="39" r="21" />
+                    <circle cx="48" cy="39" r="11" />
+                    <path d="M48 11V67M7 39H89" stroke-dasharray="4 3" />
+                    <path d="M12 9H84M12 6V12M84 6V12M91 17V61M88 17H94M88 61H94"/>
+                  </g>
+                ) : kind === 'build' ? (
+                  <g>
+                    <path d="M12 28L48 10L84 28L48 46Z M12 28V51L48 69L84 51V28 M48 46V69" fill="currentColor" fill-opacity=".08"/>
+                    <path d="M30 19L66 37V60M12 39L48 57L84 39M48 10V33" stroke-dasharray="3 3"/>
+                    <path d="M26 35V42L36 47V40M61 52L73 46V39" />
+                  </g>
+                ) : (
+                  <g>
+                    <path d="M12 12V64H87M12 25H87M12 38H87M12 51H87M30 12V64M49 12V64M68 12V64" opacity=".4"/>
+                    <path d="M12 53L27 43L41 48L55 28L70 33L86 16" stroke-width="1.6"/>
+                    <path d="M12 57L27 55L41 42L55 46L70 26L86 30" stroke-dasharray="3 3"/>
+                    <circle cx="55" cy="28" r="2.3" fill="currentColor"/>
+                    <circle cx="86" cy="16" r="2.3" fill="currentColor"/>
+                  </g>
+                )}
+              </svg>
+              <span class="document-detail">{detail}</span>
+              <span class="document-lines"></span>
+            </div>
           ))}
         </div>
         <div class="flap" aria-hidden="true">
@@ -159,12 +184,6 @@ const sheets = Array.from({ length: count }, (_, i) => ({
     margin-bottom: 3rem;
     background: radial-gradient(ellipse 38% 5% at 50% 92%, #020613, transparent);
   }
-  .division-sheets {
-    --sheet-width: 21cqw;
-    --sheet-height: 29cqw;
-    --spread: 24.5cqw;
-    --stack: 10cqw;
-  }
   .folder::before {
     content: '';
     position: absolute;
@@ -258,21 +277,36 @@ const sheets = Array.from({ length: count }, (_, i) => ({
     background: var(--navy);
     font: 600 clamp(.875rem, 3cqw, 1.2rem) var(--display);
   }
-  .division-tile {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 1.5cqw;
-    padding: 1cqw .4cqw;
-    font: 600 clamp(.8125rem, 2.38cqw, 1.125rem)/1.2 var(--display);
-    text-align: center;
+  .document-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25cqw;
+    padding: 2cqw;
+    font-family: var(--display);
+    line-height: 1.15;
+    text-align: left;
   }
-  .division-tile :global(svg) { width: 16cqw; }
-  .division-tile span { color: var(--white); }
-  .division-tile:is(:hover, :focus-visible) span { color: var(--gold); }
-  .division-tile:is(:hover, :focus-visible) :global(svg) {
-    color: color-mix(in srgb, var(--ink) 55%, white);
-    filter: drop-shadow(0 0 .55cqw var(--ink));
+  .document-title {
+    font-size: clamp(.625rem, 2.25cqw, .95rem);
+    font-weight: 600;
+    letter-spacing: .025em;
+    text-transform: uppercase;
+  }
+  .document-sheet svg {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+  }
+  .document-detail {
+    color: var(--white);
+    font-size: clamp(.5rem, 1.55cqw, .75rem);
+    text-wrap: balance;
+  }
+  .document-lines {
+    height: 3.5cqw;
+    background: repeating-linear-gradient(transparent 0 40%, currentColor 40% 47%, transparent 47% 100%);
+    opacity: .45;
   }
   a.sheet:hover, a.sheet[aria-current], a.sheet:focus-visible {
     color: var(--gold);
@@ -308,10 +342,6 @@ const sheets = Array.from({ length: count }, (_, i) => ({
     :global(html[data-fx="on"]) .ready .sheet {
       transition: transform .46s cubic-bezier(.2,.78,.28,1.13), box-shadow .3s ease, color .3s ease;
     }
-    :global(html[data-fx="on"]) .division-tile :global(svg),
-    :global(html[data-fx="on"]) .division-tile span {
-      transition: color .4s ease, filter .4s ease;
-    }
     :global(html[data-fx="on"]) a.sheet:is(:hover, :focus-visible) {
       transform: translate(var(--x), calc(var(--y) - 2cqw));
     }
@@ -319,25 +349,6 @@ const sheets = Array.from({ length: count }, (_, i) => ({
       transform: translate(calc(var(--side) * var(--stack)), calc(var(--fold-y, 14cqw) - 4cqw + var(--lift) * 4cqw)) rotate(calc(var(--side) * 9deg));
     }
     [data-closed] button:is(:hover, :focus-visible) ~ .flap { transform: perspective(110cqw) rotateX(-18deg); }
-  }
-  /* Keep the names legible when four cards no longer fit across the folder. */
-  @container (max-width: 31rem) {
-    .division-sheets {
-      aspect-ratio: 100/101;
-      --sheet-width: 39cqw;
-      --sheet-height: 37cqw;
-      --stack: 6cqw;
-      --fold-y: 46cqw;
-    }
-    .division-tile {
-      --x: -21.5cqw;
-      --y: 0cqw;
-      --angle: -4deg;
-      font-size: clamp(.8125rem, 3.6cqw, 1rem);
-    }
-    .division-tile:nth-child(even) { --x: 21.5cqw; --angle: 4deg; }
-    .division-tile:nth-child(n+3) { --y: 41cqw; }
-    .division-tile :global(svg) { width: 24cqw; }
   }
   @media (max-width: 48rem) {
     section { background: var(--section-fade), radial-gradient(ellipse at 50% 64%, #182d51, transparent 65%); }

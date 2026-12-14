@@ -19,7 +19,7 @@ Show what INSOC students build, how the four divisions work, and what members ac
 
 The header stays visible while scrolling. On the homepage each navigation link jumps to its section, and the active link follows the section in view. About sits directly below the introduction. Divisions contains the free-rotation cube. Projects and Gallery each have a brief introduction, a preview and a link to the full page.
 
-Keep Projects and Gallery empty until verified stories, albums and approved media are available. Use illustrative inserts for the Projects folder and original landscape illustrations for the Gallery carousel when empty. Leave invented entries, dates, achievements and student photos out of the collections. The gallery index and album routes populate automatically from the events collection.
+Keep Projects and Gallery empty until verified stories, albums and approved media are available. Use three noninteractive engineering document inserts (Design, Build and Testing) for the empty Projects folder and an archive empty state on the Projects index with a single secondary link to /#divisions. Keep the original folder opening and closing behavior. Use original landscape illustrations for the Gallery carousel when empty. Leave invented entries, dates, achievements and student photos out of the collections. The gallery index and album routes populate automatically from the events collection.
 
 Keep all five destinations and the FX control accessible at phone widths. Allow for the sticky header when moving to an anchor. Preserve direct division links, keyboard access and browser history. Scrolling alone must not change the URL.
 
