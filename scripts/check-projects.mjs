@@ -15,11 +15,21 @@ function checkListings(populated) {
   assert.equal(page('/').includes('No project stories'), !populated);
   assert.equal(count(index), populated ? 1 : 0);
   assert.equal(index.includes('No project stories'), !populated);
+  const home = page('/');
+  for (const kind of ['design', 'build', 'testing']) {
+    assert.equal(home.includes('data-document="' + kind + '"'), !populated);
+  }
+  assert.equal(index.includes('id="archive-heading"'), !populated);
+  if (!populated) {
+    assert.match(index, /href="\/#divisions"[^>]*>Explore our divisions/);
+    assert(!/class="[^"]*division-tile/.test(index));
+    assert(!/class="[^"]*division-tile/.test(home));
+  }
   for (const slug of routes) {
     const path = '/divisions/' + slug + '/';
     const participant = populated && ['aerospace-mechanical', 'software-ai'].includes(slug);
     assert.equal(count(page(path)), participant ? 1 : 0, path);
-    if (!populated || participant) assert(index.includes('href="' + path + '"'), path);
+    assert.equal(index.includes('href="' + path + '"'), participant, path);
     if (populated) assert.equal(page(storyURL).includes('href="' + path + '"'), participant, path);
   }
 }
@@ -27,7 +37,7 @@ function checkListings(populated) {
 try {
   build();
   checkListings(false);
-  console.log('Passed empty project index and division navigation.');
+  console.log('Passed decorative document placeholders and intentional project archive empty state.');
   media();
   save('projects', story);
   build();

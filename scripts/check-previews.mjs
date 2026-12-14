@@ -21,6 +21,14 @@ async function folder(page, projects) {
   const sheets = page.locator('a.sheet');
   const story = page.locator('#projects article:visible a');
   assert.deepEqual(await hrefs(page.locator('#projects article a')), projects);
+  const documents = page.locator('.folder .document-sheet');
+  assert.equal(await documents.count(), projects.length ? 0 : 3);
+  assert.equal(await sheets.count(), projects.length);
+  if (!projects.length) {
+    assert.deepEqual(await documents.evaluateAll(items => items.map(item => item.dataset.document)), ['design','build','testing']);
+    assert.equal(await page.locator('.folder [href], .folder .document-sheet[tabindex]').count(), 0);
+    assert.equal(await page.locator('.folder .document-sheet[aria-hidden="true"]').count(), 3);
+  }
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
   await toggle.click();
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
@@ -42,13 +50,14 @@ async function folder(page, projects) {
     await story.press('Enter');
     await page.waitForURL(projects[0]);
   } else {
-    assert.deepEqual(await sheets.allInnerTexts(), ['Aerospace', 'Mechatronics', 'Software & AI', 'BioTech']);
-    assert.deepEqual(await hrefs(sheets), [
-      '/divisions/aerospace-mechanical/', '/divisions/mechatronics/',
-      '/divisions/software-ai/', '/divisions/biotech-environmental/',
-    ]);
-    await sheets.last().tap();
-    await page.waitForURL('/divisions/biotech-environmental/');
+    assert.equal(await documents.count(), 3);
+    assert.equal(await page.locator('#projects[data-closed]').count(), 0);
+    await page.locator('#projects [href="/projects/"]').tap();
+    await page.waitForURL('/projects/');
+    assert(await page.locator('.archive-empty').isVisible());
+    assert.equal(await page.locator('main a[href^="/divisions/"]').count(), 0);
+    await page.getByRole('link', {name:'Explore our divisions'}).tap();
+    await page.waitForURL('/#divisions');
   }
   await page.locator('#fx').click();
 }

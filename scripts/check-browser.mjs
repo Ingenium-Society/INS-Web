@@ -315,9 +315,18 @@ async function checkProjects(page) {
   await page.locator('#projects [href="/projects/"]').tap();
   await page.waitForURL('/projects/');
   await page.reload();
-  await page.locator('main a:not(.back)').first().tap();
-  await page.waitForURL(/\/(?:projects|divisions)\/[^/]+\/$/);
-  await page.locator('main .back').tap();
+  const archive = page.locator('.archive-empty');
+  if (await archive.count()) {
+    assert(await archive.isVisible());
+    assert.equal(await page.locator('main a[href^="/divisions/"]').count(), 0);
+    await archive.getByRole('link', {name: 'Explore our divisions'}).tap();
+    await page.waitForURL('/#divisions');
+    await page.goBack();
+  } else {
+    await page.locator('main a:not(.back)').first().tap();
+    await page.waitForURL(/\/projects\/[^/]+\/$/);
+    await page.locator('main .back').tap();
+  }
   await page.waitForURL('/projects/');
   await page.locator('header [href="/gallery/"]').tap();
   await page.waitForURL('/gallery/');
@@ -355,6 +364,12 @@ async function checkStatic(page) {
   await page.locator('#projects [href="/projects/"]').click();
   await page.waitForURL('/projects/');
   assert(await page.locator('main a').first().isVisible());
+  if (await page.locator('.archive-empty').count()) {
+    await page.getByRole('link', {name: 'Explore our divisions'}).click();
+    await page.waitForURL('/#divisions');
+    await page.goBack();
+    await page.waitForURL('/projects/');
+  }
   await page.locator('header [href="/gallery/"]').click();
   await page.waitForURL('/gallery/');
   await page.locator('main [href="/#gallery"]').click();

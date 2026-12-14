@@ -106,3 +106,8 @@ Verification in `.local-runs/cube-glow/` includes final-build.log (7 pages, 106 
 ## P7c autonomous division showcases
 
 Feature branch: feature/p7c-autonomous-division-showcases, based on 80bc182. Owner authorized branch implementation and deferred PR creation. Reuse the four original GLBs with procedural Three.js assemblies and effects, quaternion-based inspection, automatic sequences, visible/tab motion gating and static fallbacks. P7c is in review: browser/build checks cannot be run in this connected environment. Before opening or merging a PR, verify pnpm check:site, pnpm check:browser, pnpm check:scenes, pnpm check:projects and pnpm check:gallery in the project checkout, inspect the visual demonstrations and test touch devices. Reconcile P8a after verification. No production deployment.
+
+
+## Project archive empty-state refinement
+
+Owner authorized a separate feature branch, feature/project-archive-empty-state, based on 040f023. Preserve the existing folder animation and populated project story behavior. Empty folder inserts now represent Design, Build and Testing and are decorative rather than division links. The Projects index has an intentional archive empty state with one secondary link to the homepage division cube. Updated static and browser regression checks and documentation. No real project entries or release milestone statuses changed. Runtime verification remains outstanding: run check:site, check:projects, check:browser and check:gallery locally. PR creation and publication await owner instruction.

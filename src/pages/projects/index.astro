@@ -2,40 +2,43 @@
 import { getCollection } from 'astro:content';
 import BackLink from '../../components/BackLink.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import DivisionDrawing from '../../components/DivisionDrawing.astro';
 import ProjectList from '../../components/ProjectList.astro';
-import { divisions } from '../../data/divisions';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'en'));
 ---
 <BaseLayout title="Projects | Ingenium Society Club" description="Explore student engineering projects across the four divisions of Ingenium Society Club.">
   <div class:list={['container', { empty: !projects.length }]}>
-    <div>
+    <div class="intro">
       <BackLink fallback="/#projects" label="Back to projects section" />
       <h1>Projects</h1>
-      {!projects.length && (
-        <p>No project stories have been published yet. Choose a division to explore its diagrams and example builds.</p>
-      )}
+      <p>Explore the ideas, prototypes and engineering solutions developed by our members across four engineering disciplines.</p>
     </div>
     {projects.length ? (
       <ProjectList projects={projects} />
     ) : (
-      <nav aria-label="Explore divisions">
-        {divisions.map(({ id, slug, label, accent }) => (
-          <a class="division-tile" href={`/divisions/${slug}/`} style={{ '--accent': accent }}>
-            <span><DivisionDrawing id={id} network /></span>
-            {label}
-          </a>
-        ))}
-      </nav>
+      <section class="archive-empty" aria-labelledby="archive-heading">
+        <svg class="archive-mark" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M13 36V83H105V36H64L53 26H19Q13 26 13 32Z" fill="currentColor" fill-opacity=".06"/>
+          <path d="M29 37V12H75L87 24V48M75 12V24H87M38 25H64M38 33H74M38 41H64" opacity=".8"/>
+          <path d="M13 83L23 47H115L105 83Z" fill="#14243d"/>
+          <path d="M31 55H103M43 65H88M43 71H76" opacity=".6"/>
+        </svg>
+        <h2 id="archive-heading">Engineering in progress</h2>
+        <p>No project stories have been published yet. Documented designs, prototypes and test results will appear here as they become available.</p>
+        <div class="archive-next">
+          <p>Curious about what our engineers do?</p>
+          <a href="/#divisions">Explore our divisions <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
     )}
   </div>
 </BaseLayout>
 
 <style>
   .container { padding-block: var(--section-space); }
+  .intro { margin-bottom: clamp(1.5rem, 4vw, 3rem); }
   h1 {
-    margin: 1rem 0 2rem;
+    margin: 1rem 0 1.25rem;
     font-size: clamp(3rem, 7vw, 6.25rem);
     line-height: 1;
     letter-spacing: -.055em;
@@ -46,45 +49,46 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.title.l
     gap: 2rem 6%;
     align-items: center;
   }
-  p { font-size: clamp(1.0625rem, 1.45vw, 1.3125rem); max-width: 38ch; text-wrap: pretty; }
-  nav {
+  .empty .intro { margin-bottom: 0; }
+  p { font-size: clamp(1.0625rem, 1.45vw, 1.3125rem); max-width: 42ch; text-wrap: pretty; }
+  .archive-empty {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    position: relative;
+    justify-items: center;
+    gap: .9rem;
+    text-align: center;
+    padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: .75rem;
     background:
       linear-gradient(#adc6ff0a 1px, transparent 1px) center / 32px 32px,
       linear-gradient(90deg, #adc6ff0a 1px, transparent 1px) center / 32px 32px,
-      radial-gradient(ellipse closest-side, #182947, transparent 150%);
+      radial-gradient(ellipse at 50% 16%, #182947, transparent 75%);
   }
-  nav::before, nav::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-  }
-  nav::before { inset: 50% 0 auto; border-top: 1px dashed #546581; }
-  nav::after { inset: 0 auto 0 50%; border-left: 1px dashed #546581; }
-  nav a {
+  .archive-mark { width: clamp(5rem, 11vw, 8rem); color: var(--gold); }
+  .archive-empty h2 { font: 600 clamp(1.4rem, 2.5vw, 2.1rem)/1.2 var(--display); }
+  .archive-empty p { font-size: 1rem; line-height: 1.6; max-width: 43ch; }
+  .archive-next {
     display: grid;
     justify-items: center;
-    align-content: start;
-    gap: 1rem;
-    padding: clamp(1.25rem, 2.5vw, 2.5rem) .25rem;
-    font: 600 clamp(1rem, 1.7vw, 1.5rem)/1.25 var(--display);
-    text-align: center;
+    gap: .35rem;
+    width: 100%;
+    max-width: 26rem;
+    margin-top: .6rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--line);
   }
-  nav a:is(:hover, :focus-visible) { color: var(--gold); }
-  nav span { color: var(--accent); width: clamp(5rem, 12vw, 11rem); }
-  nav a:is(:hover, :focus-visible) span {
-    color: color-mix(in srgb, var(--accent) 55%, white);
-    filter: drop-shadow(0 0 .35rem var(--accent));
+  .archive-next p { color: var(--muted); font-size: .875rem; }
+  .archive-next a {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 44px;
+    color: var(--gold);
+    font: 600 1rem var(--display);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-fx="on"]) nav a { transition: color .3s ease; }
-    :global(html[data-fx="on"]) nav span { transition: color .4s ease, filter .4s ease; }
-  }
+  .archive-next a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .3em; }
   @media (max-width: 48rem) {
     .empty { grid-template-columns: minmax(0, 1fr); }
     h1 { margin-bottom: 1rem; }
-    nav span { width: min(24vw, 9rem); }
   }
 </style>

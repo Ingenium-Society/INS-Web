@@ -17,7 +17,7 @@ Run `pnpm check:site` to rebuild and verify all generated pages. Use `pnpm check
 
 ## Project checks
 
-Open `/projects/` through View projects or See all projects. With no entries, the four drawings link to the divisions. Each verified project gets one story at `/projects/[slug]/` and appears in the index and on every participating division's page. The homepage previews the first three stories by title. The example builds remain separate. Follow [the authoring guide](CONTENT_MODEL.md) for real entries. Astro warns when a collection has no entries. Both project and event collections are intentionally empty until approved material arrives.
+Open `/projects/` through View projects or See all projects. With no entries, the animated folder holds three decorative engineering documents (Design, Build and Testing), while the Projects index shows an intentional archive empty state with one Explore our divisions link back to the homepage cube. Each verified project gets one story at `/projects/[slug]/` and appears in the index and on every participating division's page. The homepage previews the first three stories by title. The example builds remain separate. Follow [the authoring guide](CONTENT_MODEL.md) for real entries. Astro warns when a collection has no entries. Both project and event collections are intentionally empty until approved material arrives.
 
 Run `pnpm check:projects` for isolated builds with zero entries, a synthetic collaboration and invalid entries. This command uses a temporary directory and leaves the site's content and `dist/` untouched. `pnpm check:projects --keep` saves a separate copy of the valid test output for local inspection.
 
@@ -49,7 +49,7 @@ Visit `/gallery/` for the illustrated empty state. Approved [event entries](CONT
 
 `pnpm check:gallery` builds isolated copies with zero, one, two and five albums. It checks ordering, related projects, invalid entries, private media isolation and Firefox interactions. `pnpm check:gallery --keep` retains the populated static build at the temporary path it prints. To inspect that copy, run `python3 -m http.server 4329 --bind 127.0.0.1 --directory <temporary-path>`. Keep fixtures out of the public tree.
 
-- Open and close the folder by click, tap, keyboard and Escape. Check each sheet with a populated build and follow its story link. With FX off, the sheets stay open.
+- Open and close the folder by click, tap, keyboard and Escape. With an empty build, check that the three illustrated documents cannot be selected or navigate anywhere. With a populated build, check each real sheet and follow its story link. With FX off, the sheets stay open.
 - Drag the Gallery ring horizontally, try both arrows and tap a side frame. Swipe vertically across a picture to scroll the page. Confirm Back returns to the chosen album preview.
 - Open an album. Enlarge a photo, try swipes, arrow keys and buttons, then Escape. Check trigger focus, long captions, the caption track on the video and related story links.
 - Disable JavaScript and follow the project, album and full-size image links. Check native video controls.
