@@ -1,5 +1,4 @@
 ---
-import BackLink from '../components/BackLink.astro';
 import Header from '../components/Header.astro';
 import '../styles/global.css';
 
@@ -198,7 +197,6 @@ const home = Astro.url.pathname === '/';
     <footer class="container">
       <span>Ingenium Society Club</span>
       <div class="footer-links">
-        {home && <BackLink />}
         {home ? <a href="#top">Back to top ↑</a> : <a href="/">Back to Home</a>}
       </div>
     </footer>

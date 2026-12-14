@@ -337,7 +337,9 @@ async function checkProjects(page) {
   await homeLink.tap();
   await page.waitForURL('/');
   assert.equal(await page.locator('footer [href="#top"]').innerText(), 'Back to top ↑');
-  await page.locator('footer .back').tap();
+  assert.equal(await page.locator('footer .back').count(), 0);
+  assert.equal(await page.locator('footer a').count(), 1);
+  await page.goBack();
   await page.waitForURL('/projects/');
   await page.close();
   console.log('Passed Projects and Gallery keyboard and touch navigation, reload and Back.');
