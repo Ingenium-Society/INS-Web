@@ -41,7 +41,8 @@
   {
     const entrance = document.getElementById('entrance');
     const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-    if (document.documentElement.dataset.fx === 'on' && !location.hash && !back && Math.abs(scrollY) <= 1) {
+    if (document.documentElement.dataset.fx === 'on' && !document.documentElement.dataset.navMotion &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash && !back && Math.abs(scrollY) <= 1) {
       entrance.hidden = false;
       setTimeout(() => {
         if (!entrance.hasAttribute('data-playing')) entrance.hidden = true;

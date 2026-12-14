@@ -85,43 +85,95 @@ const links = [
     let destination: HTMLElement | undefined;
     let frame = 0;
     let expiry = 0;
+    let arrival: Animation | undefined;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const chapterMotion: Record<string, { translate: string; scale?: string }> = {
+      top: { translate: '0 -8px' },
+      about: { translate: '0 12px' },
+      divisions: { translate: '12px 0', scale: '.99' },
+      projects: { translate: '0 16px' },
+      gallery: { translate: '0 0', scale: '.97' },
+    };
+    function cancelArrival() {
+      arrival?.cancel();
+      arrival = undefined;
+      delete root.dataset.chapterArrival;
+    }
+    function arrive(section: HTMLElement) {
+      if (root.dataset.fx !== 'on' || reduced.matches) return;
+      const motion = chapterMotion[section.id];
+      const heading = section.id === 'top' ? document.querySelector<HTMLElement>('.hero h1')
+        : section.querySelector<HTMLElement>('h2');
+      if (!motion || !heading) return;
+      const rect = heading.getBoundingClientRect();
+      if (rect.bottom <= height || rect.top >= innerHeight || heading.matches(':focus-within')) return;
+      cancelArrival();
+      // Only transform the heading: no new scroller, layout shift or
+      // interference with the existing mist opacity/mask animation.
+      arrival = heading.animate([
+        { translate: motion.translate, scale: motion.scale ?? '1' },
+        { translate: '0 0', scale: '1' },
+      ], { duration: 320, easing: 'cubic-bezier(.18,.76,.24,1)', id: 'chapter-arrival-' + section.id });
+      root.dataset.chapterArrival = section.id;
+    }
     function clearStyle() {
       cancelAnimationFrame(frame);
       root.style.removeProperty('scroll-behavior');
     }
-    function release() {
+    function release(complete = false) {
       if (!destination) return;
+      const target = destination;
       clearTimeout(expiry);
       clearStyle();
       destination = undefined;
+      if (complete) arrive(target);
     }
     document.addEventListener('click', event => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element).closest('a');
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+      if (!link || event.button !== 0 || link.hasAttribute('download') ||
+          (link.target && link.target !== '_self')) return;
       const index = links.findIndex(item => item.href === link?.href);
       if (index < 0) return;
-      if (root.dataset.fx !== 'on' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (root.dataset.fx !== 'on' || reduced.matches) return;
       release();
+      cancelArrival();
       destination = sections[index];
+      const alreadyThere = index === 0 ? scrollY <= 1 :
+        Math.abs(destination.getBoundingClientRect().top - height) <= 2;
       // No scrollend fires when the anchor already sits at the target.
-      expiry = window.setTimeout(release, 1500);
+      expiry = window.setTimeout(() => release(true), 1500);
       root.style.scrollBehavior = 'smooth';
       // Firefox resolves the native fragment scroll after the first frame.
-      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(clearStyle); });
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => {
+        clearStyle();
+        if (alreadyThere) release(true);
+      }); });
     });
-    window.addEventListener('scrollend', release);
-    window.addEventListener('wheel', release, { passive: true });
-    window.addEventListener('touchmove', release, { passive: true });
+    window.addEventListener('scrollend', () => release(true));
+    window.addEventListener('wheel', () => release(), { passive: true });
+    window.addEventListener('touchmove', () => release(), { passive: true });
+    // History hash navigation stays instant; acknowledge the restored
+    // chapter without rewriting URLs or interfering with the division cube.
+    window.addEventListener('hashchange', () => {
+      if (destination) return;
+      const section = sections.find(item => '#' + item.id === location.hash);
+      if (section) requestAnimationFrame(() => arrive(section));
+    });
     window.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.target !== document.getElementById('fx')) release();
     });
-    window.addEventListener('pagehide', release);
-    document.addEventListener('fxchange', () => {
-      if (root.dataset.fx === 'off' && destination) {
+    window.addEventListener('pagehide', () => { release(); cancelArrival(); });
+    function syncMotion() {
+      if (root.dataset.fx !== 'off' && !reduced.matches) return;
+      cancelArrival();
+      if (destination) {
         destination.scrollIntoView({ behavior: 'instant' });
         release();
       }
-    });
+    }
+    document.addEventListener('fxchange', syncMotion);
+    reduced.addEventListener('change', syncMotion);
   }
 </script>
 
