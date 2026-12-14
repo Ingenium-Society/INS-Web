@@ -8,8 +8,8 @@
 | Astro 7.5.1 | Builds the homepage, four division pages, projects index, individual stories, gallery index and event albums into static HTML in `dist/`. |
 | Astro content collections and JSON | Validate project and event files, generate one page per slug and reuse project metadata on division pages. Shared sections render text, images and captioned videos. See [CONTENT_MODEL.md](CONTENT_MODEL.md). |
 | Playwright and ultrahtml | Check Firefox journeys and inspect internal links, fragments and assets in the static build. |
-| Three.js 0.187.0 and GLB | Division pages import the WebGL 2 viewer within 160px of the viewport when FX is on. Only the current model loads. Rendering happens on setup, resize and interaction. |
-| Inline SVG and scoped CSS | Each division has an interactive illustration controlled by a native range input and a static fallback. |
+| Three.js 0.187.0 and GLB | Division pages import the WebGL 2 viewer within 160px of the viewport when FX is on. Only the current base model loads. Procedural geometry and frame-timed choreography add automatic demonstrations. A quaternion arcball supports unrestricted inspection; the render loop pauses offscreen and in hidden tabs. |
+| Inline SVG and scoped CSS | Each division has a representative static illustration for FX-off, reduced-motion, no-WebGL and no-JavaScript visits. |
 | Anime.js 5.0.1 | The entrance loads the timeline module on demand when FX is enabled. |
 | CSS 3D | The hero emblem uses extruded shapes. Six HTML faces form the separate division cube. DOMMatrix handles free rotation, and the Web Animations API smooths face selection and flicks. CSS animates the active SVG and moves the indicator between division labels. |
 | TypeScript | The project extends Astro’s strict configuration. |
